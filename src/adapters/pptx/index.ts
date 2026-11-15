@@ -5,7 +5,7 @@ import type { ConvertInput, Converter } from '../../core/types.js';
 
 export type { PptxReadOptions, SlideContent } from './read.js';
 export type { PptxWriteOptions } from './write.js';
-export { decodeXml, extractParagraphs, readSlides } from './read.js';
+export { decodeXml, extractNotes, extractParagraphs, findNotesPart, readSlides } from './read.js';
 export { slidesToHtml, slidesToMarkdown, slidesToText } from './serialize.js';
 export { blocksToSlides, writePptx } from './write.js';
 

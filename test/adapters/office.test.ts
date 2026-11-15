@@ -177,6 +177,40 @@ describe('office conversion graph', () => {
 });
 
 describe('adapter options', () => {
+  it('attaches speaker notes to their own slide', async () => {
+    const PptxGenJS = (await import('pptxgenjs')).default;
+    const deck = new PptxGenJS();
+    deck.addSlide().addText('First').addNotes('note one');
+    deck.addSlide().addText('Second').addNotes('note two');
+    const pptx = new Uint8Array((await deck.write({ outputType: 'nodebuffer' })) as Buffer);
+
+    const text = await asText(pptx, 'pptx', 'text', { converterOptions: { notes: true } });
+    // Notes must not be counted as extra slides...
+    assert.match(text, /\[Slide 1\]/);
+    assert.match(text, /\[Slide 2\]/);
+    assert.ok(!text.includes('[Slide 3]'));
+    // ...and each note sits with its own slide, without the slide-number field.
+    assert.match(text, /\[Slide 1\][\s\S]*note one[\s\S]*\[Slide 2\][\s\S]*note two/);
+    assert.ok(!/\[Notes\]\s*\n?1\b/.test(text));
+
+    const md = await asText(pptx, 'pptx', 'markdown', { converterOptions: { notes: true } });
+    assert.match(md, /## 1\. First[\s\S]*> note one[\s\S]*## 2\. Second[\s\S]*> note two/);
+
+    const html = await asText(pptx, 'pptx', 'html', { converterOptions: { notes: true } });
+    assert.match(html, /<aside class="notes">note one<\/aside>/);
+  });
+
+  it('omits notes unless requested', async () => {
+    const PptxGenJS = (await import('pptxgenjs')).default;
+    const deck = new PptxGenJS();
+    deck.addSlide().addText('Only').addNotes('hidden note');
+    const pptx = new Uint8Array((await deck.write({ outputType: 'nodebuffer' })) as Buffer);
+
+    const text = await asText(pptx, 'pptx', 'text');
+    assert.match(text, /Only/);
+    assert.ok(!text.includes('hidden note'));
+  });
+
   it('renders pptx slides as html sections', async () => {
     const pptx = await asBinary('# Deck\n\n- a', 'markdown', 'pptx');
     const html = await asText(pptx, 'pptx', 'html');

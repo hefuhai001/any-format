@@ -104,12 +104,12 @@ await convert(md, 'markdown', 'pdf', {
 
 ```ts
 // 读取
-{ slideNumbers?: boolean; notes?: boolean }
+{ slideNumbers?: boolean; notes?: boolean }   // notes 开启后按页归属演讲者备注
 // 写入
 { layout?: 'LAYOUT_16x9' | 'LAYOUT_4x3' | 'LAYOUT_WIDE'; titleSize?: number; bodySize?: number; fontFace?: string }
 ```
 
-写入时按 `#` 一级标题与 `---` 分页，每页首段作为标题。
+写入时按 `#` 一级标题与 `---` 分页，每页首段作为标题。`notes: true` 时备注随所属幻灯片输出（`text` 段为 `[Notes]`，`markdown` 为引用块，`html` 为 `<aside class="notes">`），不会另算一页。
 
 ### pdf
 
