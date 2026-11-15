@@ -8,9 +8,9 @@ const render = (input: string, options?: Parameters<typeof htmlToText.convert>[1
   htmlToText.convert(input, options ?? {}, ctx) as string;
 
 describe('html -> text structure', () => {
-  it('turns headings into suffixed markers', () => {
-    assert.equal(render('<h1>Top</h1>'), '# Top');
-    assert.equal(render('<h3>Sub</h3>'), '### Sub');
+  it('keeps headings as plain text without markdown markers', () => {
+    assert.equal(render('<h1>Top</h1>'), 'Top');
+    assert.equal(render('<h3>Sub</h3>'), 'Sub');
   });
 
   it('separates paragraphs with a blank line', () => {
@@ -18,15 +18,15 @@ describe('html -> text structure', () => {
   });
 
   it('renders list items as bullets without blank lines between them', () => {
-    assert.equal(render('<ul><li>a</li><li>b</li></ul>'), '- a\n- b');
+    assert.equal(render('<ul><li>a</li><li>b</li></ul>'), '• a\n• b');
   });
 
   it('keeps br as a single newline', () => {
     assert.equal(render('<p>a<br>b</p>'), 'a\nb');
   });
 
-  it('renders horizontal rules', () => {
-    assert.equal(render('<p>a</p><hr><p>b</p>'), 'a\n\n---\n\nb');
+  it('renders horizontal rules as a paragraph break', () => {
+    assert.equal(render('<p>a</p><hr><p>b</p>'), 'a\n\nb');
   });
 
   it('drops empty and self-closing markup', () => {
@@ -35,16 +35,16 @@ describe('html -> text structure', () => {
 });
 
 describe('html -> text inline', () => {
-  it('keeps links as markdown when the label differs from the href', () => {
-    assert.equal(render('<p><a href="https://a.b">label</a></p>'), '[label](https://a.b)');
+  it('renders links as "label (href)" when the label differs', () => {
+    assert.equal(render('<p><a href="https://a.b">label</a></p>'), 'label (https://a.b)');
   });
 
   it('keeps a bare href when the label equals it', () => {
     assert.equal(render('<p><a href="https://a.b">https://a.b</a></p>'), 'https://a.b');
   });
 
-  it('keeps image alt text', () => {
-    assert.equal(render('<p><img src="a.png" alt="pic"></p>'), '[pic]');
+  it('keeps image alt text verbatim', () => {
+    assert.equal(render('<p><img src="a.png" alt="pic"></p>'), 'pic');
     assert.equal(render('<p><img src="a.png" alt=""></p>'), '');
   });
 

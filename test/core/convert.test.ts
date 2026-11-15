@@ -31,9 +31,11 @@ describe('direct conversions', () => {
 
   it('extracts readable text from html', async () => {
     const plain = await text('<h2>Hi</h2><p>a <strong>b</strong><br>c</p><ul><li>x</li></ul>', 'html', 'text');
-    assert.match(plain, /^## Hi/);
+    // Plain text: no markdown markers leak through.
+    assert.match(plain, /^Hi/);
     assert.match(plain, /a b\nc/);
-    assert.match(plain, /- x/);
+    assert.match(plain, /• x/);
+    assert.ok(!plain.includes('#'));
   });
 
   it('normalizes format names and returns the resolved path', async () => {
@@ -48,7 +50,8 @@ describe('chained conversions', () => {
   it('converts markdown to text through html', async () => {
     const result = await convert('# Title\n\nHello **world**', 'markdown', 'text');
     assert.deepEqual(result.path, ['markdown', 'html', 'text']);
-    assert.match(result.data as string, /# Title/);
+    assert.match(result.data as string, /Title/);
+    assert.ok(!(result.data as string).includes('#'));
     assert.match(result.data as string, /Hello world/);
   });
 

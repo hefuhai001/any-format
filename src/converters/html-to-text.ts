@@ -12,7 +12,11 @@ const BLOCK_TAGS = 'p|div|section|article|header|footer|main|aside|nav|h[1-6]|ul
 
 /**
  * Strip markup and produce readable plain text. Block-level elements become
- * blank-line separated paragraphs, `<li>` becomes a bullet, `<pre>` is preserved.
+ * blank-line separated paragraphs and `<li>` becomes a `•` bullet.
+ *
+ * Output is plain text, not Markdown: headings lose their `#` markers, links
+ * become `label (href)` and images keep only their alt text. Use `htmlToMarkdown`
+ * when markup is wanted.
  */
 export const htmlToText: Converter<HtmlToTextOptions> = {
   from: 'html',
@@ -27,17 +31,17 @@ export const htmlToText: Converter<HtmlToTextOptions> = {
       .replace(/<(script|style|head)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
 
     html = html
-      .replace(/<h([1-6])\b[^>]*>/gi, (_m, level: string) => `\n\n${'#'.repeat(Number(level))} `)
+      .replace(/<h([1-6])\b[^>]*>/gi, '\n\n')
       .replace(/<\/h[1-6]>/gi, '\n\n')
-      .replace(/<li\b[^>]*>/gi, '\n- ')
+      .replace(/<li\b[^>]*>/gi, '\n• ')
       .replace(/<\/li>/gi, '')
       .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<hr\s*\/?>/gi, '\n---\n')
+      .replace(/<hr\s*\/?>/gi, '\n\n')
       .replace(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, label: string) => {
         const text = label.replace(/<[^>]+>/g, '').trim();
-        return text && text !== href ? `[${text}](${href})` : href;
+        return text && text !== href ? `${text} (${href})` : href;
       })
-      .replace(/<img\b[^>]*alt=["']([^"']*)["'][^>]*>/gi, (_m, alt: string) => (alt ? `[${alt}]` : ''))
+      .replace(/<img\b[^>]*alt=["']([^"']*)["'][^>]*>/gi, (_m, alt: string) => alt)
       .replace(new RegExp(`<(?:${BLOCK_TAGS})\\b[^>]*>`, 'gi'), '\n\n')
       .replace(new RegExp(`</(?:${BLOCK_TAGS})>`, 'gi'), '\n\n')
       .replace(/<[^>]+>/g, '');
@@ -47,7 +51,7 @@ export const htmlToText: Converter<HtmlToTextOptions> = {
     if (collapseWhitespace) {
       html = html.replace(/[ \t\f\v]+/g, ' ').replace(/ *\n */g, '\n');
       // Keep list items visually grouped.
-      html = html.replace(/\n{2,}(?=- )/g, '\n');
+      html = html.replace(/\n{2,}(?=• )/g, '\n');
     }
 
     if (preserveLineBreaks) {
