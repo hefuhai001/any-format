@@ -41,7 +41,11 @@ describe('public API surface', () => {
   });
 
   it('exposes read-only formats', () => {
-    assert.deepEqual([...READ_ONLY_FORMATS].sort(), ['doc', 'pdf']);
+    assert.deepEqual([...READ_ONLY_FORMATS].sort(), ['doc']);
+    // pdf has real writers; listing it here would be wrong.
+    assert.equal(READ_ONLY_FORMATS.includes('pdf'), false);
+    assert.ok(listConverters().some((pair) => pair.to === 'pdf'), 'pdf must be writable');
+    assert.ok(listConverters().some((pair) => pair.from === 'doc'), 'doc must be readable');
   });
 
   it('keeps the default registry populated', () => {

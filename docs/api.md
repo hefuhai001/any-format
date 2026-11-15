@@ -188,7 +188,7 @@ import {
   officeConverters,    // 适配器转换器数组
   listFormats,         // 已知格式名
   listConverters,      // { from, to, name, priority }[]
-  READ_ONLY_FORMATS,   // ['doc', 'pdf']
+  READ_ONLY_FORMATS,   // ['doc']
   normalizeFormat,
 } from 'anyformat';
 ```

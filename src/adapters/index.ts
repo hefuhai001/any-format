@@ -21,8 +21,11 @@ export const officeConverters: Converter<any>[] = [
 /** Formats handled by the adapter layer (a peer dependency is still required). */
 export const OFFICE_FORMATS: readonly Format[] = ['docx', 'doc', 'xlsx', 'xls', 'pptx', 'pdf'];
 
-/** Formats the library can only read, never write. */
-export const READ_ONLY_FORMATS: readonly Format[] = ['doc', 'pdf'];
+/**
+ * Formats the library can only read, never write.
+ * `pdf` is intentionally absent: `markdown`/`text`/`html` → `pdf` writers exist.
+ */
+export const READ_ONLY_FORMATS: readonly Format[] = ['doc'];
 
 export { docConverters } from './doc.js';
 export { docxConverters, readDocxHtml, textToBlocks, writeDocx } from './docx/index.js';
