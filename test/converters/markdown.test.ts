@@ -157,6 +157,36 @@ describe('markdown -> html inline', () => {
   it('escapes raw html when escapeHtml is set', () => {
     assert.equal(render('<span>x</span>', { escapeHtml: true }), '<p>&lt;span&gt;x&lt;/span&gt;</p>');
   });
+
+  it('keeps underscores inside identifiers literal', () => {
+    assert.equal(render('file_name_here and a_b_c'), '<p>file_name_here and a_b_c</p>');
+    assert.equal(render('a__b__c'), '<p>a__b__c</p>');
+  });
+
+  it('does not rewrite link URLs or raw HTML attributes as emphasis', () => {
+    assert.equal(render('[x](https://a.b/*foo*)'), '<p><a href="https://a.b/*foo*">x</a></p>');
+    assert.equal(render('[x](https://a.b/_foo_)'), '<p><a href="https://a.b/_foo_">x</a></p>');
+    assert.equal(render('<a href="a_b_c">x</a>'), '<p><a href="a_b_c">x</a></p>');
+  });
+
+  it('supports nested and triple emphasis', () => {
+    assert.equal(render('**a *b* c**'), '<p><strong>a <em>b</em> c</strong></p>');
+    assert.equal(render('*a **b** c*'), '<p><em>a <strong>b</strong> c</em></p>');
+    assert.equal(render('***both***'), '<p><em><strong>both</strong></em></p>');
+    assert.equal(render('2 * 3 * 4'), '<p>2 * 3 * 4</p>');
+  });
+
+  it('honours backslash escapes', () => {
+    assert.equal(render('\\*x\\*'), '<p>*x*</p>');
+    assert.equal(render('\\[x\\](y)'), '<p>[x](y)</p>');
+    assert.equal(render('\\# h'), '<p># h</p>');
+    assert.equal(render('\\- a'), '<p>- a</p>');
+  });
+
+  it('drops unsafe URLs obfuscated with leading control characters', () => {
+    assert.equal(render('[x](\u0001javascript:alert(1))'), '<p>x</p>');
+    assert.equal(render('![x](\u0000javascript:alert(1))'), '<p>x</p>');
+  });
 });
 
 describe('markdown -> html document mode', () => {
