@@ -2,6 +2,10 @@
 
 版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)，发布说明同时归档在 [`docs/releases/`](./docs/releases)。
 
+## [0.0.3] - 2026-12-25
+
+短更新：修复 CSV/表格/markdown/Office 转换细节，新增 markdown GFM 表格与自定义文档标题，见 [发布说明](./docs/releases/v0.0.3.md)。
+
 ## [0.0.2] - 2026-10-27
 
 首个功能完整版本：在 0.0.1 的文本 / 表格 / Office / PDF 基础上，补齐图片与音频两条格式族，并把包名统一为 `any-format`。

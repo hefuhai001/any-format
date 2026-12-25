@@ -1,6 +1,6 @@
 {
   "name": "@hefuhai001/any-format",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "A lightweight, plugin-based document format conversion library for Node.js",
   "keywords": [
     "format",
