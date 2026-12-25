@@ -1,6 +1,6 @@
 {
-  "name": "anyformat",
-  "version": "0.0.1",
+  "name": "@hefuhai001/any-format",
+  "version": "0.0.2",
   "description": "A lightweight, plugin-based document format conversion library for Node.js",
   "keywords": [
     "format",
@@ -9,17 +9,25 @@
     "markdown",
     "html",
     "text",
-    "document"
+    "document",
+    "image",
+    "png",
+    "jpeg",
+    "webp",
+    "audio",
+    "mp3",
+    "wav",
+    "flac"
   ],
   "license": "MIT",
   "author": "hefuhai001",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hefuhai001/format-conversion.git"
+    "url": "git+https://github.com/hefuhai001/any-format.git"
   },
-  "homepage": "https://github.com/hefuhai001/format-conversion#readme",
+  "homepage": "https://github.com/hefuhai001/any-format#readme",
   "bugs": {
-    "url": "https://github.com/hefuhai001/format-conversion/issues"
+    "url": "https://github.com/hefuhai001/any-format/issues"
   },
   "publishConfig": {
     "access": "public"
@@ -44,6 +52,8 @@
   "files": [
     "dist",
     "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "engines": {
@@ -57,24 +67,45 @@
     "pdf-parse": ">=2.0.0",
     "pdfkit": ">=0.15.0",
     "pptxgenjs": ">=4.0.0",
+    "sharp": ">=0.33.0",
     "word-extractor": ">=1.0.0",
     "xlsx": ">=0.18.5"
   },
   "peerDependenciesMeta": {
-    "docx": { "optional": true },
-    "fflate": { "optional": true },
-    "mammoth": { "optional": true },
-    "pdf-parse": { "optional": true },
-    "pdfkit": { "optional": true },
-    "pptxgenjs": { "optional": true },
-    "word-extractor": { "optional": true },
-    "xlsx": { "optional": true }
+    "docx": {
+      "optional": true
+    },
+    "fflate": {
+      "optional": true
+    },
+    "mammoth": {
+      "optional": true
+    },
+    "pdf-parse": {
+      "optional": true
+    },
+    "pdfkit": {
+      "optional": true
+    },
+    "pptxgenjs": {
+      "optional": true
+    },
+    "sharp": {
+      "optional": true
+    },
+    "word-extractor": {
+      "optional": true
+    },
+    "xlsx": {
+      "optional": true
+    }
   },
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "test": "node --test --import tsx \"test/**/*.test.ts\"",
+    "release:gitee": "node scripts/gitee-release.mjs",
     "test:coverage": "node --test --import tsx --experimental-test-coverage \"test/**/*.test.ts\"",
     "lint": "tsc --noEmit",
     "prepare": "npm run build",
@@ -84,10 +115,12 @@
     "@types/node": "^22.10.2",
     "docx": "^9.14.0",
     "fflate": "^0.8.3",
+    "ffmpeg-static": "^5.3.0",
     "mammoth": "^1.13.0",
     "pdf-parse": "^2.4.5",
     "pdfkit": "^0.20.2",
     "pptxgenjs": "^4.0.1",
+    "sharp": "^0.35.5",
     "tsup": "^8.3.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",

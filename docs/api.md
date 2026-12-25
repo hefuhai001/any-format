@@ -77,7 +77,7 @@ canConvert('text', 'json', { maxHops: 3 });      // true
 ## 格式探测
 
 ```ts
-import { detectFormat, detectFromFileName, detectFromMimeType } from 'anyformat';
+import { detectFormat, detectFromFileName, detectFromMimeType } from '@hefuhai001/any-format';
 
 detectFormat('{"a":1}');              // { format: 'json', confidence: 1 }
 detectFormat('# Title\n\n- a\n- b');  // { format: 'markdown', confidence: 0.65 }
@@ -90,7 +90,7 @@ detectFromMimeType('text/html; charset=utf-8'); // 'html'
 注册自定义探测器：
 
 ```ts
-import { registerDetector } from 'anyformat';
+import { registerDetector } from '@hefuhai001/any-format';
 
 const dispose = registerDetector({
   format: 'toml',
@@ -106,7 +106,7 @@ dispose();
 ## registerConverter(converter)
 
 ```ts
-import { registerConverter } from 'anyformat';
+import { registerConverter } from '@hefuhai001/any-format';
 
 const dispose = registerConverter({
   from: 'text',
@@ -132,7 +132,7 @@ dispose();                             // 注销，可重复调用
 默认注册表是模块级单例。多租户服务或测试可用独立实例，互不影响：
 
 ```ts
-import { ConverterRegistry, runConversion, markdownToHtml } from 'anyformat';
+import { ConverterRegistry, runConversion, markdownToHtml } from '@hefuhai001/any-format';
 
 const registry = new ConverterRegistry();
 registry.register(markdownToHtml);
@@ -159,7 +159,7 @@ await runConversion(registry, '# hi', 'markdown', 'html');
 ## 错误处理
 
 ```ts
-import { isConversionError, UnsupportedConversionError } from 'anyformat';
+import { isConversionError, UnsupportedConversionError } from '@hefuhai001/any-format';
 
 try {
   await convert('x', 'unknown', 'markdown');
@@ -186,17 +186,26 @@ import {
   registry,            // 默认注册表
   builtinConverters,   // 纯 JS 转换器数组
   officeConverters,    // 适配器转换器数组
+  imageConverters,     // 图片转换器数组（sharp）
+  IMAGE_FORMATS,       // ['png', 'jpeg', 'webp', 'avif', 'tiff', 'gif']
+  convertImage,        // 图片转码直连，跳过调度
+  readImageInfo,       // 读取图片元信息
+  audioConverters,     // 音频转换器数组（ffmpeg）
+  AUDIO_FORMATS,       // ['wav', 'mp3', 'flac', 'ogg', 'aac', 'm4a']
+  convertAudio,        // 音频转码直连，跳过调度
+  buildAudioArgs,      // 生成 ffmpeg 参数，便于调试
+  resolveFfmpeg,       // 解析实际使用的 ffmpeg 路径
   listFormats,         // 已知格式名
   listConverters,      // { from, to, name, priority }[]
   READ_ONLY_FORMATS,   // ['doc']
-  normalizeFormat,
-} from 'anyformat';
+  normalizeFormat,     // 'JPG' -> 'jpeg'
+} from '@hefuhai001/any-format';
 ```
 
 单独使用某个转换器（跳过调度）：
 
 ```ts
-import { markdownToHtml, parseCsv, serializeCsv, renderMarkdownTable } from 'anyformat';
+import { markdownToHtml, parseCsv, serializeCsv, renderMarkdownTable } from '@hefuhai001/any-format';
 
 markdownToHtml.convert('# Hi', {}, { throwIfAborted: () => {} });
 ```
