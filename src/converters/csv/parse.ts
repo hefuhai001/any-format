@@ -100,6 +100,22 @@ export function parseCsv(source: string, options: CsvParseOptions = {}): string[
   return rows;
 }
 
+/** Make header names unique so duplicate columns do not overwrite each other. */
+export function uniqueKeys(head: readonly string[]): string[] {
+  const used = new Set<string>();
+  return head.map((value, index) => {
+    const base = value === '' ? `column_${index + 1}` : value;
+    let key = base;
+    let suffix = 2;
+    while (used.has(key)) {
+      key = `${base}_${suffix}`;
+      suffix += 1;
+    }
+    used.add(key);
+    return key;
+  });
+}
+
 /** Convert parsed rows into objects, using the first row as header when enabled. */
 export function rowsToRecords(rows: string[][], options: CsvParseOptions = {}): Record<string, string>[] {
   if (rows.length === 0) return [];
@@ -107,7 +123,7 @@ export function rowsToRecords(rows: string[][], options: CsvParseOptions = {}): 
   if (!useHeader) return rows.map((row) => Object.fromEntries(row.map((value, i) => [String(i), value])));
 
   const [head, ...body] = rows;
-  const keys = (head ?? []).map((value, i) => (value === '' ? `column_${i + 1}` : value));
+  const keys = uniqueKeys(head ?? []);
   return body.map((row) => {
     const record: Record<string, string> = {};
     keys.forEach((key, i) => {

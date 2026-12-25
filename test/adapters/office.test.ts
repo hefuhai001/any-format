@@ -42,6 +42,11 @@ describe('spreadsheet formats', () => {
     ]);
   });
 
+  it('disambiguates duplicate worksheet headers', async () => {
+    const xlsx = await asBinary('a,a\n1,2', 'csv', 'xlsx');
+    assert.deepEqual(JSON.parse(await asText(xlsx, 'xlsx', 'json')), [{ a: '1', a_2: '2' }]);
+  });
+
   it('reads a worksheet as a markdown table', async () => {
     const xlsx = await asBinary(csv, 'csv', 'xlsx');
     const table = await asText(xlsx, 'xlsx', 'markdown');

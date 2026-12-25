@@ -88,6 +88,10 @@ describe('rowsToRecords', () => {
     assert.deepEqual(rowsToRecords([['a', ''], ['1', '2']]), [{ a: '1', column_2: '2' }]);
   });
 
+  it('disambiguates duplicate headers instead of overwriting values', () => {
+    assert.deepEqual(rowsToRecords([['a', 'a'], ['1', '2']]), [{ a: '1', a_2: '2' }]);
+  });
+
   it('indexes columns when header is disabled', () => {
     assert.deepEqual(rowsToRecords([['1', '2']], { header: false }), [{ '0': '1', '1': '2' }]);
   });
@@ -147,6 +151,12 @@ describe('csv converters', () => {
     const tsv = await text('a,b\n1,2', 'csv', 'tsv');
     assert.equal(tsv, 'a\tb\n1\t2');
     assert.equal(await text(tsv, 'tsv', 'csv'), 'a,b\n1,2');
+  });
+
+  it('preserves duplicate headers across csv, tsv and json', async () => {
+    assert.equal(await text('a,a\n1,2', 'csv', 'tsv'), 'a\ta\n1\t2');
+    assert.equal(await text('a\ta\n1\t2', 'tsv', 'csv'), 'a,a\n1,2');
+    assert.deepEqual(JSON.parse(await text('a,a\n1,2', 'csv', 'json')), [{ a: '1', a_2: '2' }]);
   });
 
   it('nests values containing the target delimiter', async () => {

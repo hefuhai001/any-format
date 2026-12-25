@@ -1,5 +1,6 @@
 import { asBuffer, optionalImport } from '../loader.js';
 import { collectHeaders, serializeCsv, type CsvSerializeOptions } from '../../converters/csv/index.js';
+import { uniqueKeys } from '../../converters/csv/parse.js';
 import { renderHtmlTable, renderMarkdownTable } from '../../converters/table/index.js';
 import type { ConvertInput, Converter, Format } from '../../core/types.js';
 
@@ -44,7 +45,7 @@ export function rowsToRecords(rows: SheetRow[], header = true): Record<string, u
   if (!header) return rows.map((row) => Object.fromEntries(row.map((value, i) => [String(i), value])));
 
   const [head, ...body] = rows;
-  const keys = (head ?? []).map((value, i) => String(value ?? '') || `column_${i + 1}`);
+  const keys = uniqueKeys((head ?? []).map((value) => String(value ?? '')));
   return body.map((row) => Object.fromEntries(keys.map((key, i) => [key, (row as SheetRow)[i] ?? ''])));
 }
 

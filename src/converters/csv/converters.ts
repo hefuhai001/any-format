@@ -1,5 +1,5 @@
 import { parseCsv, rowsToRecords, type CsvParseOptions } from './parse.js';
-import { serializeCsv, type CsvSerializeOptions } from './serialize.js';
+import { serializeCsvRows, type CsvSerializeOptions } from './serialize.js';
 import type { Converter } from '../../core/types.js';
 
 function toJson(input: string, options: CsvParseOptions): string {
@@ -18,8 +18,7 @@ export const csvToTsv: Converter<CsvParseOptions & CsvSerializeOptions> = {
   to: 'tsv',
   name: 'builtin:csv->tsv',
   convert(input, options = {}) {
-    const records = rowsToRecords(parseCsv(String(input), options), options);
-    return serializeCsv(records, { ...options, delimiter: '\t' });
+    return serializeCsvRows(parseCsv(String(input), options), { ...options, delimiter: '\t' });
   },
 };
 
@@ -28,8 +27,7 @@ export const tsvToCsv: Converter<CsvParseOptions & CsvSerializeOptions> = {
   to: 'csv',
   name: 'builtin:tsv->csv',
   convert(input, options = {}) {
-    const records = rowsToRecords(parseCsv(String(input), { ...options, delimiter: '\t' }), options);
-    return serializeCsv(records, { ...options, delimiter: ',' });
+    return serializeCsvRows(parseCsv(String(input), { ...options, delimiter: '\t' }), { ...options, delimiter: ',' });
   },
 };
 
