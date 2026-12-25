@@ -14,7 +14,7 @@ const detectors: FormatDetector[] = [
   {
     format: 'markdown',
     score(sample) {
-      const nonEmpty = sample.split(/\r?\n/).slice(0, 200).length > 0;
+      const nonEmpty = sample.trim().length > 0;
       let hits = 0;
       if (/^#{1,6}\s+\S/m.test(sample)) hits += 1;
       if (/^```/m.test(sample)) hits += 1;
@@ -60,6 +60,7 @@ const detectors: FormatDetector[] = [
   {
     format: 'text',
     score(sample) {
+      if (sample.trim() === '') return 0;
       return /<[^>]+>/.test(sample) ? 0.1 : 0.2;
     },
   },

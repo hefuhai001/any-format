@@ -58,6 +58,15 @@ describe('detectFormat', () => {
     assert.equal(detectFormat('just some ordinary words here').format, 'text');
   });
 
+  it('reports zero confidence for empty input', () => {
+    assert.deepEqual(detectFormat(''), { format: 'text', confidence: 0 });
+    assert.deepEqual(detectFormat('   \n  '), { format: 'text', confidence: 0 });
+  });
+
+  it('scores the documented markdown example at 0.65', () => {
+    assert.deepEqual(detectFormat('# Title\n\n- a\n- b'), { format: 'markdown', confidence: 0.65 });
+  });
+
   it('honours minConfidence', () => {
     assert.deepEqual(detectFormat('Hello there', { minConfidence: 0.9 }), { format: 'text', confidence: 0 });
     assert.equal(detectFormat('# Heading', { minConfidence: 0.1 }).format, 'markdown');

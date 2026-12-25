@@ -88,7 +88,7 @@ await convert(input, 'markdown', 'text', { maxHops: 3 });
 canConvert('markdown', 'text');       // true
 
 // 格式探测
-detectFormat('# Title\n\n- a\n- b');  // { format: 'markdown', confidence: 0.95 }
+detectFormat('# Title\n\n- a\n- b');  // { format: 'markdown', confidence: 0.65 }
 
 // 注册自定义转换器，返回注销函数
 const dispose = registerConverter({

@@ -80,7 +80,7 @@ canConvert('text', 'json', { maxHops: 3 });      // true
 import { detectFormat, detectFromFileName, detectFromMimeType } from 'anyformat';
 
 detectFormat('{"a":1}');              // { format: 'json', confidence: 1 }
-detectFormat('# Title\n\n- a\n- b');  // { format: 'markdown', confidence: 0.95 }
+detectFormat('# Title\n\n- a\n- b');  // { format: 'markdown', confidence: 0.65 }
 detectFromFileName('docs/a.MD');      // 'markdown'
 detectFromMimeType('text/html; charset=utf-8'); // 'html'
 ```
