@@ -23,13 +23,13 @@ export async function writeDocx(blocks: Block[], options: DocxWriteOptions = {})
     HeadingLevel.HEADING_6,
   ];
 
-  const runs = (text: string) =>
+  const runs = (text: string, italic = false) =>
     parseInlineRuns(text).map(
       (run) =>
         new TextRun({
           text: run.text,
           bold: run.bold,
-          italics: run.italic,
+          italics: run.italic || italic,
           ...(run.code ? { font: 'Consolas' } : {}),
           size: fontSize,
         }),
@@ -67,9 +67,8 @@ export async function writeDocx(blocks: Block[], options: DocxWriteOptions = {})
       case 'quote':
         return [
           new Paragraph({
-            children: runs(block.text),
+            children: runs(block.text, true),
             indent: { left: 480 },
-            italics: true,
             alignment: AlignmentType.LEFT,
           }),
         ];

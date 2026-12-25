@@ -107,6 +107,13 @@ describe('docx', () => {
     assert.match(await asText(fromHtml, 'docx', 'markdown'), /## Title/);
   });
 
+  it('renders blockquotes in italics', async () => {
+    const { unzipSync, strFromU8 } = await import('fflate');
+    const docx = await asBinary('> quoted text', 'markdown', 'docx');
+    const xml = strFromU8(unzipSync(docx)['word/document.xml']!);
+    assert.match(xml, /<w:i\/>/);
+  });
+
   it('reaches docx from csv through the markdown chain', async () => {
     assert.equal(canConvert('csv', 'docx'), true);
     const result = await convert(csv, 'csv', 'docx');
