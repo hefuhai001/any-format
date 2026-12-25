@@ -6,9 +6,9 @@ export function cleanInline(text: string): string {
     .replace(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)/g, '$1')
     .replace(/\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g, '$1 ($2)')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/__([^_]+)__/g, '$1')
+    .replace(/(?<![\p{L}\p{N}_])__([^_\n]+)__(?![\p{L}\p{N}_])/gu, '$1')
     .replace(/\*([^*\n]+)\*/g, '$1')
-    .replace(/_([^_\n]+)_/g, '$1')
+    .replace(/(?<![\p{L}\p{N}_])_([^_\n]+)_(?![\p{L}\p{N}_])/gu, '$1')
     .replace(/~~([^~]+)~~/g, '$1')
     .replace(/`([^`]+)`/g, '$1');
 }
@@ -16,16 +16,19 @@ export function cleanInline(text: string): string {
 /** Tokenize inline emphasis so writers can emit styled runs. */
 export function parseInlineRuns(text: string): InlineRun[] {
   const runs: InlineRun[] = [];
-  const pattern = /(\*\*|__)(.+?)\1|(\*|_)(.+?)\3|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)[^)]*\)/g;
+  const pattern =
+    /(\*\*)(.+?)\1|(?<![\p{L}\p{N}_])(__)(.+?)\3(?![\p{L}\p{N}_])|(\*)(.+?)\5|(?<![\p{L}\p{N}_])(_)(.+?)\7(?![\p{L}\p{N}_])|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)[^)]*\)/gu;
   let last = 0;
   let match: RegExpExecArray | null;
 
   while ((match = pattern.exec(text))) {
     if (match.index > last) runs.push({ text: text.slice(last, match.index) });
     if (match[2] !== undefined) runs.push({ text: match[2], bold: true });
-    else if (match[4] !== undefined) runs.push({ text: match[4], italic: true });
-    else if (match[5] !== undefined) runs.push({ text: match[5], code: true });
-    else if (match[6] !== undefined) runs.push({ text: `${match[6]} (${match[7]})` });
+    else if (match[4] !== undefined) runs.push({ text: match[4], bold: true });
+    else if (match[6] !== undefined) runs.push({ text: match[6], italic: true });
+    else if (match[8] !== undefined) runs.push({ text: match[8], italic: true });
+    else if (match[9] !== undefined) runs.push({ text: match[9], code: true });
+    else if (match[10] !== undefined) runs.push({ text: `${match[10]} (${match[11]})` });
     last = match.index + match[0].length;
   }
 
