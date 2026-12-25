@@ -25,8 +25,11 @@ export function renderMarkdownTable(rows: string[][], align?: TableAlign): strin
   ].join('\n');
 }
 
+const SEPARATOR_CELL = /^:?-+:?$/;
+
 /** Parse a GitHub-flavoured markdown table (first table found) into rows. */
 export function parseMarkdownTable(source: string): string[][] {
+  const lines = source.split(/\r?\n/);
   const rows: string[][] = [];
   let inTable = false;
 
@@ -38,19 +41,27 @@ export function parseMarkdownTable(source: string): string[][] {
     return trimmed.split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, '|').trim());
   };
 
-  for (const line of source.split(/\r?\n/)) {
-    const isRow = /^\s*\|.*\|\s*$/.test(line) || /^\s*\|?\s*:?-{3,}/.test(line);
-    if (!isRow) {
+  const hasPipe = (line: string): boolean => /(?<!\\)\|/.test(line);
+  const isSeparator = (cells: string[]): boolean =>
+    cells.length > 0 && cells.every((cell) => SEPARATOR_CELL.test(cell));
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index]!;
+    if (!hasPipe(line)) {
       if (inTable) break;
       continue;
     }
-    // The separator row (`| --- | :--: |`) carries alignment, not data.
-    if (/^\s*\|?\s*:?-{2,}/.test(line) && !/[a-zA-Z0-9\u4e00-\u9fa5]/.test(line.replace(/[|:\-\s]/g, ''))) {
+
+    const cells = splitRow(line);
+    if (isSeparator(cells)) continue;
+
+    if (!inTable) {
+      const next = lines[index + 1];
+      if (!next || !hasPipe(next) || !isSeparator(splitRow(next))) continue;
       inTable = true;
-      continue;
     }
-    inTable = true;
-    rows.push(splitRow(line));
+
+    rows.push(cells);
   }
 
   return rows;

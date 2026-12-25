@@ -80,6 +80,21 @@ describe('table -> csv', () => {
     assert.equal(await text('| a | b |\n|:--|--:|\n| 1 | 2 |', 'markdown', 'csv'), 'a,b\n1,2');
   });
 
+  it('reads a table that follows a horizontal rule', async () => {
+    assert.equal(
+      await text('# T\n\n---\n\n| a | b |\n| --- | --- |\n| 1 | 2 |', 'markdown', 'csv'),
+      'a,b\n1,2',
+    );
+  });
+
+  it('reads tables without outer pipes', async () => {
+    assert.equal(await text('a | b\n--- | ---\n1 | 2', 'markdown', 'csv'), 'a,b\n1,2');
+  });
+
+  it('ignores prose containing pipes before a table', async () => {
+    assert.equal(await text('use a | b here\n\n| a | b |\n| --- | --- |\n| 1 | 2 |', 'markdown', 'csv'), 'a,b\n1,2');
+  });
+
   it('reads an html table', async () => {
     assert.equal(await text('<table><tr><th>a</th></tr><tr><td>1</td></tr></table>', 'html', 'csv'), 'a\n1');
   });
