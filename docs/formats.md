@@ -124,7 +124,7 @@ await convert(md, 'markdown', 'pdf', {
 
 ```ts
 // markdown -> html
-{ document?: boolean; escapeHtml?: boolean }
+{ document?: boolean; title?: string; escapeHtml?: boolean }
 // html -> markdown
 { headingStyle?: 'atx' | 'setext'; bullet?: '-' | '*' | '+'; wrap?: number }
 // html -> text（纯文本：不含 #、- 等 Markdown 标记，链接为 "label (href)"）

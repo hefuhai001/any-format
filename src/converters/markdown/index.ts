@@ -1,4 +1,5 @@
 import { renderBlocks } from './blocks.js';
+import { escapeText } from '../escape.js';
 import type { MarkdownToHtmlOptions } from './types.js';
 import type { Converter } from '../../core/types.js';
 
@@ -23,13 +24,14 @@ export const markdownToHtml: Converter<MarkdownToHtmlOptions> = {
     const body = renderBlocks(source.split('\n'), options);
     if (!options.document) return body;
 
+    const title = escapeText(options.title ?? 'Document');
     return [
       '<!doctype html>',
       '<html lang="en">',
       '<head>',
       '<meta charset="utf-8">',
       '<meta name="viewport" content="width=device-width, initial-scale=1">',
-      '<title>Document</title>',
+      `<title>${title}</title>`,
       '</head>',
       '<body>',
       body,

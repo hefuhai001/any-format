@@ -141,4 +141,9 @@ describe('markdown -> html document mode', () => {
     assert.match(html, /<body>\n<h1>Title<\/h1>\n<\/body>/);
     assert.match(html, /<\/html>$/);
   });
+
+  it('uses a custom document title and escapes it', () => {
+    const html = render('# Title', { document: true, title: 'My <Doc> & Notes' });
+    assert.match(html, /<title>My &lt;Doc&gt; &amp; Notes<\/title>/);
+  });
 });
