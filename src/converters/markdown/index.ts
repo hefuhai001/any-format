@@ -9,7 +9,7 @@ export { isBlockStart, renderBlocks } from './blocks.js';
 /**
  * Minimal CommonMark-ish renderer covering the constructs needed by docs pipelines:
  * ATX headings, fenced code, blockquotes, ordered/unordered lists (nested),
- * thematic breaks, paragraphs, plus inline code, bold, italic, links and images.
+ * GFM tables, thematic breaks, paragraphs, plus inline code, bold, italic, links and images.
  *
  * It intentionally stays dependency-free; swap in `marked`/`remark` via
  * `registerConverter()` when full spec compliance is required.

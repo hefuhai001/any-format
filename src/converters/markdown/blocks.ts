@@ -50,6 +50,24 @@ export function renderBlocks(lines: string[], options: MarkdownToHtmlOptions = {
       continue;
     }
 
+    if (isTableStart(lines, index)) {
+      const header = splitTableRow(line);
+      const alignments = tableAlignments(splitTableRow(lines[index + 1]!));
+      const body: string[][] = [];
+      index += 2;
+      while (
+        index < lines.length &&
+        lines[index]!.trim() !== '' &&
+        hasPipe(lines[index]!) &&
+        !isBlockStart(lines[index]!)
+      ) {
+        body.push(splitTableRow(lines[index]!));
+        index += 1;
+      }
+      out.push(renderTable(header, body, alignments, options));
+      continue;
+    }
+
     if (/^\s*>/.test(line)) {
       const quote: string[] = [];
       while (index < lines.length && /^\s*>/.test(lines[index]!)) {
@@ -68,7 +86,12 @@ export function renderBlocks(lines: string[], options: MarkdownToHtmlOptions = {
     }
 
     const paragraph: string[] = [];
-    while (index < lines.length && lines[index]!.trim() !== '' && !isBlockStart(lines[index]!)) {
+    while (
+      index < lines.length &&
+      lines[index]!.trim() !== '' &&
+      !isBlockStart(lines[index]!) &&
+      !isTableStart(lines, index)
+    ) {
       paragraph.push(lines[index]!);
       index += 1;
     }
@@ -76,6 +99,56 @@ export function renderBlocks(lines: string[], options: MarkdownToHtmlOptions = {
   }
 
   return out.join('\n');
+}
+
+const TABLE_SEPARATOR_CELL = /^:?-+:?$/;
+type TableAlign = 'left' | 'center' | 'right' | undefined;
+
+function hasPipe(line: string): boolean {
+  return /(?<!\\)\|/.test(line);
+}
+
+function splitTableRow(line: string): string[] {
+  let trimmed = line.trim();
+  if (trimmed.startsWith('|')) trimmed = trimmed.slice(1);
+  if (trimmed.endsWith('|')) trimmed = trimmed.slice(0, -1);
+  return trimmed.split(/(?<!\\)\|/).map((cell) => cell.replace(/\\\|/g, '|').trim());
+}
+
+function isTableStart(lines: string[], index: number): boolean {
+  const header = lines[index];
+  const separator = lines[index + 1];
+  if (header === undefined || separator === undefined) return false;
+  if (!hasPipe(header) || !hasPipe(separator)) return false;
+  const cells = splitTableRow(separator);
+  return cells.length > 0 && cells.every((cell) => TABLE_SEPARATOR_CELL.test(cell));
+}
+
+function tableAlignments(cells: string[]): TableAlign[] {
+  return cells.map((cell) => {
+    const left = cell.startsWith(':');
+    const right = cell.endsWith(':');
+    if (left && right) return 'center';
+    if (right) return 'right';
+    if (left) return 'left';
+    return undefined;
+  });
+}
+
+function renderTable(
+  header: string[],
+  body: string[][],
+  alignments: TableAlign[],
+  options: MarkdownToHtmlOptions,
+): string {
+  const cell = (tag: 'th' | 'td', value: string, column: number): string => {
+    const align = alignments[column];
+    const style = align ? ` style="text-align:${align}"` : '';
+    return `<${tag}${style}>${renderInline(value, options)}</${tag}>`;
+  };
+  const head = `<tr>${header.map((value, column) => cell('th', value, column)).join('')}</tr>`;
+  const rows = body.map((row) => `<tr>${row.map((value, column) => cell('td', value, column)).join('')}</tr>`);
+  return ['<table>', '<thead>', head, '</thead>', '<tbody>', ...rows, '</tbody>', '</table>'].join('\n');
 }
 
 function renderCodeFence(lines: string[], start: number, marker: string, lang: string): { html: string; next: number } {

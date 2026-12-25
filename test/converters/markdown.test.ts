@@ -47,6 +47,19 @@ describe('markdown -> html blocks', () => {
     assert.match(render('> a\n> b'), /<blockquote>[\s\S]*<p>a\nb<\/p>[\s\S]*<\/blockquote>/);
   });
 
+  it('renders GFM tables with alignment and inline markup', () => {
+    const html = render('| Name | Score |\n| :--- | ---: |\n| **A** | 10 |\n| B | 20 |');
+    assert.match(html, /^<table>\n<thead>\n<tr><th style="text-align:left">Name<\/th><th style="text-align:right">Score<\/th><\/tr>\n<\/thead>/);
+    assert.match(html, /<tr><td style="text-align:left"><strong>A<\/strong><\/td><td style="text-align:right">10<\/td><\/tr>/);
+    assert.match(html, /<tr><td style="text-align:left">B<\/td><td style="text-align:right">20<\/td><\/tr>/);
+  });
+
+  it('renders tables without outer pipes and after a paragraph', () => {
+    const html = render('intro\na | b\n--- | ---\n1 | 2');
+    assert.match(html, /^<p>intro<\/p>/);
+    assert.match(html, /<table>[\s\S]*<th>a<\/th><th>b<\/th>[\s\S]*<td>1<\/td><td>2<\/td>/);
+  });
+
   it('renders fenced code blocks with and without a language', () => {
     assert.equal(render('```\nplain\n```'), '<pre><code>plain\n</code></pre>');
     assert.equal(render('```ts\nconst a = 1;\n```'), '<pre><code class="language-ts">const a = 1;\n</code></pre>');
