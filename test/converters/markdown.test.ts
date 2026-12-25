@@ -119,6 +119,33 @@ describe('markdown -> html inline', () => {
     assert.match(render('[x](https://a.b?q="1")'), /&quot;/);
   });
 
+  it('drops unsafe link schemes instead of emitting them', () => {
+    for (const url of ['javascript:alert%281%29', 'JavaScript:x', 'vbscript:x', 'data:text/html;base64,xxx']) {
+      const html = render(`[click](${url})`, { escapeHtml: true });
+      assert.doesNotMatch(html, /<a /, url);
+      assert.match(html, /<p>click<\/p>/, url);
+    }
+  });
+
+  it('keeps safe link schemes and relative URLs', () => {
+    assert.match(render('[a](https://a.b)'), /<a href="https:\/\/a\.b">a<\/a>/);
+    assert.match(render('[a](http://a.b)'), /<a href="http:\/\/a\.b">a<\/a>/);
+    assert.match(render('[a](mailto:x@y.z)'), /<a href="mailto:x@y\.z">a<\/a>/);
+    assert.match(render('[a](tel:+123)'), /<a href="tel:\+123">a<\/a>/);
+    assert.match(render('[a](/docs/page)'), /<a href="\/docs\/page">a<\/a>/);
+    assert.match(render('[a](#section)'), /<a href="#section">a<\/a>/);
+    assert.match(render('[a](../img/x.png)'), /<a href="\.\.\/img\/x\.png">a<\/a>/);
+  });
+
+  it('drops unsafe image sources but keeps data images', () => {
+    assert.equal(render('![alt](javascript:alert%281%29)'), '<p>alt</p>');
+    assert.match(
+      render('![alt](data:image/png;base64,iVBOR)'),
+      /<img src="data:image\/png;base64,iVBOR" alt="alt">/,
+    );
+    assert.match(render('![alt](img.png)'), /<img src="img\.png" alt="alt">/);
+  });
+
   it('turns two trailing spaces into a line break', () => {
     assert.match(render('a  \nb'), /a<br>/);
   });
