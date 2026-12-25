@@ -8,7 +8,8 @@ export interface HtmlToTextOptions {
   collapseWhitespace?: boolean;
 }
 
-const BLOCK_TAGS = 'p|div|section|article|header|footer|main|aside|nav|h[1-6]|ul|ol|li|blockquote|pre|table|tr|hr|br';
+const BLOCK_TAGS = 'p|div|section|article|header|footer|main|aside|nav|h[1-6]|ul|ol|li|blockquote|pre|table|hr|br';
+const CELL_SEPARATOR = '\u0001';
 
 /**
  * Strip markup and produce readable plain text. Block-level elements become
@@ -42,6 +43,9 @@ export const htmlToText: Converter<HtmlToTextOptions> = {
         return text && text !== href ? `${text} (${href})` : href;
       })
       .replace(/<img\b[^>]*alt=["']([^"']*)["'][^>]*>/gi, (_m, alt: string) => alt)
+      .replace(/<\/t[dh]>\s*(?=<t[dh]\b)/gi, CELL_SEPARATOR)
+      .replace(/<\/tr>/gi, '\n')
+      .replace(/<tr\b[^>]*>/gi, '')
       .replace(new RegExp(`<(?:${BLOCK_TAGS})\\b[^>]*>`, 'gi'), '\n\n')
       .replace(new RegExp(`</(?:${BLOCK_TAGS})>`, 'gi'), '\n\n')
       .replace(/<[^>]+>/g, '');
@@ -60,7 +64,7 @@ export const htmlToText: Converter<HtmlToTextOptions> = {
       html = html.replace(/\s+/g, ' ').trim();
     }
 
-    return html;
+    return html.replaceAll(CELL_SEPARATOR, '\t');
   },
 };
 

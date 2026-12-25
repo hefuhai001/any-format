@@ -32,6 +32,21 @@ describe('html -> text structure', () => {
   it('drops empty and self-closing markup', () => {
     assert.equal(render('<div><span></span></div>'), '');
   });
+
+  it('separates table cells with tabs and rows with newlines', () => {
+    assert.equal(
+      render('<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>'),
+      'a\tb\nc\td',
+    );
+    assert.equal(
+      render('<table><thead><tr><th>h1</th><th>h2</th></tr></thead><tbody><tr><td>a</td><td>b</td></tr></tbody></table>'),
+      'h1\th2\na\tb',
+    );
+  });
+
+  it('keeps cell separators when line breaks are flattened', () => {
+    assert.equal(render('<table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>', { preserveLineBreaks: false }), 'a\tb c\td');
+  });
 });
 
 describe('html -> text inline', () => {
