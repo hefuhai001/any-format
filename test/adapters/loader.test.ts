@@ -27,6 +27,14 @@ describe('optionalImport', () => {
       return true;
     });
   });
+
+  it('rethrows module initialization errors instead of reporting a missing dependency', async () => {
+    await assert.rejects(
+      () => optionalImport('data:text/javascript,throw new Error("boom")'),
+      (error: unknown) =>
+        error instanceof Error && !(error instanceof ConversionError) && error.message === 'boom',
+    );
+  });
 });
 
 describe('asBuffer', () => {

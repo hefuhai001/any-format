@@ -9,6 +9,8 @@ export async function optionalImport<T = any>(specifier: string, hint?: string):
   try {
     return (await import(/* @vite-ignore */ specifier)) as T;
   } catch (error) {
+    const code = (error as { code?: string } | null)?.code;
+    if (code !== 'ERR_MODULE_NOT_FOUND' && code !== 'MODULE_NOT_FOUND') throw error;
     const message =
       `Missing optional dependency "${specifier}", required for this conversion. ` +
       `Install it with \`npm i ${specifier}\`${hint ? ` — ${hint}` : ''}.`;
