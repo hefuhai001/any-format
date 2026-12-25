@@ -29,7 +29,8 @@ export function renderBlocks(lines: string[], options: MarkdownToHtmlOptions = {
 
     const fence = /^\s*(```|~~~)(.*)$/.exec(line);
     if (fence) {
-      const rendered = renderCodeFence(lines, index, fence[1]!, fence[2]!.trim());
+      const lang = fence[2]!.trim().split(/\s+/)[0] ?? '';
+      const rendered = renderCodeFence(lines, index, fence[1]!, lang);
       out.push(rendered.html);
       index = rendered.next;
       continue;

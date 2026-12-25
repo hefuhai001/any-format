@@ -29,9 +29,10 @@ export function parseMarkdownBlocks(markdown: string): Block[] {
       continue;
     }
 
-    const fence = /^\s*(```|~~~)\s*([\w-]*)\s*$/.exec(line);
+    const fence = /^\s*(```|~~~)(.*)$/.exec(line);
     if (fence) {
       const marker = fence[1]!;
+      const lang = fence[2]!.trim().split(/\s+/)[0] || undefined;
       const code: string[] = [];
       index += 1;
       while (index < lines.length && !new RegExp(`^\\s*${marker}\\s*$`).test(lines[index]!)) {
@@ -39,7 +40,7 @@ export function parseMarkdownBlocks(markdown: string): Block[] {
         index += 1;
       }
       index += 1; // closing fence
-      blocks.push({ type: 'code', lang: fence[2] || undefined, text: code.join('\n') });
+      blocks.push({ type: 'code', lang, text: code.join('\n') });
       continue;
     }
 
@@ -82,6 +83,10 @@ export function parseMarkdownBlocks(markdown: string): Block[] {
     const paragraph: string[] = [];
     while (index < lines.length && lines[index]!.trim() !== '' && !isBlockStart(lines[index]!)) {
       paragraph.push(lines[index]!);
+      index += 1;
+    }
+    if (paragraph.length === 0) {
+      paragraph.push(line);
       index += 1;
     }
     blocks.push({ type: 'paragraph', text: paragraph.join(' ') });
