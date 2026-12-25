@@ -117,6 +117,10 @@ describe('decodeEntities', () => {
     assert.equal(decodeEntities('&nope; &amp'), '&nope; &amp');
   });
 
+  it('keeps numeric entities outside the Unicode range', () => {
+    assert.equal(decodeEntities('&#99999999; &#x110000; &#x41;'), '&#99999999; &#x110000; A');
+  });
+
   it('is case-insensitive for named entities', () => {
     assert.equal(decodeEntities('&AMP;&Lt;'), '&<');
   });
