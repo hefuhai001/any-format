@@ -69,6 +69,16 @@ describe('csv -> table', () => {
     assert.match(await text('a\n1', 'csv', 'markdown', { converterOptions: { align: 'center' } }), /\| :---: \|/);
     assert.match(await text('a\n1', 'csv', 'html', { converterOptions: { align: 'right' } }), /text-align:right/);
   });
+
+  it('treats the first row as data when header is disabled', async () => {
+    assert.equal(
+      await text('a,b\n1,2', 'csv', 'markdown', { converterOptions: { header: false } }),
+      '|  |  |\n| --- | --- |\n| a | b |\n| 1 | 2 |',
+    );
+    const html = await text('a,b\n1,2', 'csv', 'html', { converterOptions: { header: false } });
+    assert.ok(!html.includes('<thead>'));
+    assert.match(html, /<tr><td>a<\/td><td>b<\/td><\/tr>/);
+  });
 });
 
 describe('table -> csv', () => {
@@ -106,6 +116,19 @@ describe('table -> csv', () => {
   it('returns an empty string without a table', async () => {
     assert.equal(await text('no table here', 'markdown', 'csv'), '');
     assert.equal(await text('<p>no table</p>', 'html', 'csv'), '');
+  });
+
+  it('keeps the first row as data when header is disabled', async () => {
+    assert.equal(
+      await text('| a | b |\n| --- | --- |\n| 1 | 2 |', 'markdown', 'csv', { converterOptions: { header: false } }),
+      'a,b\n1,2',
+    );
+    assert.equal(
+      await text('<table><tr><th>a</th><th>b</th></tr><tr><td>1</td><td>2</td></tr></table>', 'html', 'csv', {
+        converterOptions: { header: false },
+      }),
+      'a,b\n1,2',
+    );
   });
 });
 

@@ -45,14 +45,20 @@ export const csvToMarkdown: Converter<TableConvertOptions> = {
   from: 'csv',
   to: 'markdown',
   name: 'builtin:csv->markdown',
-  convert: (input, options = {}) => renderMarkdownTable(parseCsv(String(input), options), options.align),
+  convert: (input, options = {}) => {
+    const header = options.header ?? true;
+    return renderMarkdownTable(parseCsv(String(input), options), options.align, header);
+  },
 };
 
 export const csvToHtmlTable: Converter<TableConvertOptions> = {
   from: 'csv',
   to: 'html',
   name: 'builtin:csv->html',
-  convert: (input, options = {}) => renderHtmlTable(parseCsv(String(input), options), options.align),
+  convert: (input, options = {}) => {
+    const header = options.header ?? true;
+    return renderHtmlTable(parseCsv(String(input), options), options.align, header);
+  },
 };
 
 export const markdownToCsv: Converter<CsvSerializeOptions> = {
@@ -61,7 +67,7 @@ export const markdownToCsv: Converter<CsvSerializeOptions> = {
   name: 'builtin:markdown->csv',
   convert(input, options = {}) {
     const rows = parseMarkdownTable(String(input));
-    const { records, headers } = recordsFromRows(rows);
+    const { records, headers } = recordsFromRows(rows, options.header ?? true);
     return headers.length === 0 ? '' : serializeCsv(records, options, headers);
   },
 };
@@ -71,7 +77,7 @@ export const htmlToCsv: Converter<CsvSerializeOptions> = {
   to: 'csv',
   name: 'builtin:html->csv',
   convert(input, options = {}) {
-    const { records, headers } = recordsFromRows(parseHtmlTable(String(input)));
+    const { records, headers } = recordsFromRows(parseHtmlTable(String(input)), options.header ?? true);
     return headers.length === 0 ? '' : serializeCsv(records, options, headers);
   },
 };
