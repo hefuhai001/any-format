@@ -66,10 +66,11 @@ describe('conversion matrix', () => {
     }
   });
 
-  it('reaches every office format from markdown', () => {
-    for (const to of [...officeFormats, 'doc']) {
+  it('reaches every writable office format from markdown', () => {
+    for (const to of officeFormats) {
       assert.equal(canConvert('markdown', to, { maxHops: 3 }), true, `markdown -> ${to}`);
     }
+    assert.equal(canConvert('markdown', 'doc', { maxHops: 3 }), false);
   });
 
   it('reaches text formats from every office format', () => {

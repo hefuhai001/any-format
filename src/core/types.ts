@@ -33,6 +33,8 @@ export interface Converter<O = Record<string, unknown>> {
   readonly name?: string;
   /** Higher wins when several converters share the same `from`/`to` pair. */
   readonly priority?: number;
+  /** Placeholder converter that always throws; excluded from `canConvert()`. */
+  readonly unsupported?: boolean;
   /** Perform the conversion. May be async (e.g. dynamic import of a peer dependency). */
   readonly convert: (input: ConvertInput, options: O, ctx: ConvertContext) => string | BinaryInput | Promise<string | BinaryInput>;
 }

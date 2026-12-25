@@ -59,7 +59,13 @@ export async function runConversion(
 }
 
 export function canConvert(registry: ConverterRegistry, from: Format, to: Format, options?: { via?: Format[] | false; maxHops?: number }): boolean {
-  return registry.findPath(from, to, options) !== undefined;
+  const path = registry.findPath(from, to, options);
+  if (!path) return false;
+  for (let index = 0; index < path.length - 1; index += 1) {
+    const converter = registry.find(path[index]!, path[index + 1]!);
+    if (!converter || converter.unsupported) return false;
+  }
+  return true;
 }
 
 function assertInput(input: unknown): asserts input is ConvertInput {

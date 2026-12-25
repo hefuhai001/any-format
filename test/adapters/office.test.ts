@@ -351,11 +351,13 @@ describe('legacy doc format', () => {
   });
 
   it('rejects docx -> doc with backend instructions', async () => {
+    assert.equal(canConvert('docx', 'doc'), false);
     const docx = await asBinary('# x', 'markdown', 'docx');
     await assert.rejects(() => convert(docx, 'docx', 'doc'), /LibreOffice/);
   });
 
   it('rejects text -> doc with backend instructions', async () => {
+    assert.equal(canConvert('text', 'doc'), false);
     await assert.rejects(() => convert('x', 'text', 'doc'), /headless --convert-to doc/);
   });
 

@@ -41,6 +41,7 @@ export const docConverters: Converter<any>[] = [
     from: 'text',
     to: 'doc',
     name: 'adapter:text->doc',
+    unsupported: true,
     convert() {
       throw new ConversionError(
         'Writing legacy .doc is not supported: the binary format has no practical pure-JS writer. ' +
@@ -53,6 +54,7 @@ export const docConverters: Converter<any>[] = [
     from: 'docx',
     to: 'doc',
     name: 'adapter:docx->doc',
+    unsupported: true,
     convert() {
       throw new ConversionError(
         'Converting .docx to legacy .doc requires an external backend. ' +
