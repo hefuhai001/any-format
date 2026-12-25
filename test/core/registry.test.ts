@@ -81,7 +81,7 @@ describe('ConverterRegistry registration', () => {
 
   it('reports one-hop targets and clears the whole registry', () => {
     const registry = new ConverterRegistry();
-    registry.registerAll([stub('a', 'b'), stub('a', 'c'), stub('c', 'd')]);
+    registry.registerAll([stub('a', 'b'), stub('a', 'b', 'second'), stub('a', 'c'), stub('c', 'd')]);
 
     assert.deepEqual(registry.targets('A').sort(), ['b', 'c']);
     assert.deepEqual(registry.targets('nope'), []);

@@ -63,10 +63,7 @@ export class ConverterRegistry {
 
   /** Every target format reachable in one hop from `from`. */
   targets(from: Format): Format[] {
-    const source = normalizeFormat(from);
-    return this.entries()
-      .filter((converter) => converter.from === source)
-      .map((converter) => converter.to);
+    return [...(this.edges().get(normalizeFormat(from)) ?? [])];
   }
 
   entries(): Converter<any>[] {
