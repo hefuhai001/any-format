@@ -78,6 +78,28 @@ describe('markdown -> html blocks', () => {
     assert.equal(render(''), '');
     assert.equal(render('   \n\n  '), '');
   });
+
+  it('renders setext headings', () => {
+    assert.equal(render('Title\n==='), '<h1>Title</h1>');
+    assert.equal(render('Title\n---'), '<h2>Title</h2>');
+    assert.equal(render('---'), '<hr>');
+  });
+
+  it('separates lists with different markers', () => {
+    assert.equal(render('- a\n1. b'), '<ul>\n<li>a</li>\n</ul>\n<ol>\n<li>b</li>\n</ol>');
+    assert.equal(render('1. a\n- b'), '<ol>\n<li>a</li>\n</ol>\n<ul>\n<li>b</li>\n</ul>');
+    assert.equal(render('- a\n* b'), '<ul>\n<li>a</li>\n</ul>\n<ul>\n<li>b</li>\n</ul>');
+  });
+
+  it('honours ordered list start numbers and parenthesis markers', () => {
+    assert.equal(render('3. a\n4. b'), '<ol start="3">\n<li>a</li>\n<li>b</li>\n</ol>');
+    assert.equal(render('1) a\n2) b'), '<ol>\n<li>a</li>\n<li>b</li>\n</ol>');
+  });
+
+  it('keeps lazy continuation lines inside list items', () => {
+    assert.equal(render('- a\n  b'), '<ul>\n<li>a\nb</li>\n</ul>');
+    assert.equal(render('- a\n  b\n  - c'), '<ul>\n<li>a\nb\n<ul>\n<li>c</li>\n</ul></li>\n</ul>');
+  });
 });
 
 describe('markdown -> html inline', () => {

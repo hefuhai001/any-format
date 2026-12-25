@@ -6,7 +6,7 @@ const BLOCK_START = [
   /^(#{1,6})\s+/,
   /^\s*(```|~~~)/,
   /^\s*>/,
-  /^\s*([-*+]|\d+\.)\s+/,
+  /^\s*([-*+]|\d+[.)])\s+/,
   /^\s*([-*_])(\s*\1){2,}\s*$/,
 ];
 
@@ -78,10 +78,18 @@ export function renderBlocks(lines: string[], options: MarkdownToHtmlOptions = {
       continue;
     }
 
-    if (/^\s*([-*+]|\d+\.)\s+/.test(line)) {
+    if (/^\s*([-*+]|\d+[.)])\s+/.test(line)) {
       const rendered = renderList(lines, index, options);
       out.push(rendered.html);
       index = rendered.next;
+      continue;
+    }
+
+    const setext = /^(=+|-+)\s*$/.exec(lines[index + 1] ?? '');
+    if (setext && line.trim() !== '') {
+      const level = setext[1]![0] === '=' ? 1 : 2;
+      out.push(`<h${level}>${renderInline(line.trim(), options)}</h${level}>`);
+      index += 2;
       continue;
     }
 
@@ -165,19 +173,33 @@ function renderCodeFence(lines: string[], start: number, marker: string, lang: s
   return { html: `<pre><code${className}>${escapeText(code.join('\n'))}\n</code></pre>`, next: index };
 }
 
+const LIST_ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+
+function markerKind(marker: string): string {
+  return /^\d/.test(marker) ? `ordered:${marker.slice(-1)}` : `bullet:${marker}`;
+}
+
+function orderedStart(marker: string): number {
+  const value = Number.parseInt(marker, 10);
+  return Number.isFinite(value) && value >= 0 && value <= 999999999 ? value : 1;
+}
+
 function renderList(lines: string[], start: number, options: MarkdownToHtmlOptions): { html: string; next: number } {
-  const first = /^(\s*)([-*+]|\d+\.)\s+/.exec(lines[start]!)!;
+  const first = LIST_ITEM.exec(lines[start]!)!;
   const baseIndent = first[1]!.length;
-  const ordered = /\d/.test(first[2]!);
+  const firstMarker = first[2]!;
+  const ordered = /^\d/.test(firstMarker);
+  const kind = markerKind(firstMarker);
   const tag = ordered ? 'ol' : 'ul';
+  const startNumber = ordered ? orderedStart(firstMarker) : 1;
   const items: string[] = [];
   let index = start;
 
   while (index < lines.length) {
-    const match = /^(\s*)([-*+]|\d+\.)\s+(.*)$/.exec(lines[index]!);
-    if (!match || match[1]!.length !== baseIndent) break;
+    const match = LIST_ITEM.exec(lines[index]!);
+    if (!match || match[1]!.length !== baseIndent || markerKind(match[2]!) !== kind) break;
 
-    const content: string[] = [match[3]!];
+    const continuation: string[] = [];
     index += 1;
 
     // Indented continuation lines (and nested blocks) belong to this item.
@@ -186,13 +208,17 @@ function renderList(lines: string[], start: number, options: MarkdownToHtmlOptio
       if (line.trim() === '') break;
       const indent = line.length - line.trimStart().length;
       if (indent <= baseIndent) break;
-      content.push(line.slice(Math.min(indent, baseIndent + 2)));
+      continuation.push(line.slice(Math.min(indent, baseIndent + 2)));
       index += 1;
     }
 
-    const nested = content.slice(1).join('\n');
-    const head = renderInline(content[0]!, options);
-    const body = nested.trim() ? `\n${renderBlocks(nested.split('\n'), options)}` : '';
+    let split = continuation.findIndex((line, position) => isBlockStart(line) || isTableStart(continuation, position));
+    if (split === -1) split = continuation.length;
+
+    const lazy = continuation.slice(0, split);
+    const nestedLines = continuation.slice(split);
+    const head = renderInline([match[3]!, ...lazy].join('\n'), options);
+    const body = nestedLines.length > 0 ? `\n${renderBlocks(nestedLines, options)}` : '';
     items.push(`<li>${head}${body}</li>`);
 
     // Skip blank lines between sibling items.
@@ -200,10 +226,12 @@ function renderList(lines: string[], start: number, options: MarkdownToHtmlOptio
       const lookahead = lines.slice(index + 1).findIndex((entry) => entry.trim() !== '');
       if (lookahead === -1) break;
       const candidate = lines[index + 1 + lookahead]!;
-      if (!/^(\s*)([-*+]|\d+\.)\s+/.test(candidate) || candidate.length - candidate.trimStart().length !== baseIndent) break;
+      const next = LIST_ITEM.exec(candidate);
+      if (!next || next[1]!.length !== baseIndent || markerKind(next[2]!) !== kind) break;
       index += 1;
     }
   }
 
-  return { html: `<${tag}>\n${items.join('\n')}\n</${tag}>`, next: index };
+  const open = ordered && startNumber !== 1 ? `<ol start="${startNumber}">` : `<${tag}>`;
+  return { html: `${open}\n${items.join('\n')}\n</${tag}>`, next: index };
 }
