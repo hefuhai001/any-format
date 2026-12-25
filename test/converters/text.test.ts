@@ -132,6 +132,11 @@ describe('decodeEntities', () => {
     assert.equal(decodeEntities('&#99999999; &#x110000; &#x41;'), '&#99999999; &#x110000; A');
   });
 
+  it('keeps malformed numeric entities and surrogate code points', () => {
+    assert.equal(decodeEntities('&#12a; &#x12g; &#xD800; &#xDFFF; &#55296;'), '&#12a; &#x12g; &#xD800; &#xDFFF; &#55296;');
+    assert.equal(decodeEntities('&#x1F600;'), '😀');
+  });
+
   it('is case-insensitive for named entities', () => {
     assert.equal(decodeEntities('&AMP;&Lt;'), '&<');
   });
