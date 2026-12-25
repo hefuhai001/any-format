@@ -1,8 +1,8 @@
 import { parseCsv } from '../csv/parse.js';
-import { serializeCsv, type CsvSerializeOptions } from '../csv/serialize.js';
+import { serializeCsv, serializeCsvRows, type CsvSerializeOptions } from '../csv/serialize.js';
 import { parseHtmlTable, renderHtmlTable } from './html-table.js';
 import { parseMarkdownTable, renderMarkdownTable, type TableAlign } from './markdown-table.js';
-import { recordsFromJson, recordsFromRows, rowsFromRecords } from './records.js';
+import { recordsFromJson, rowsFromRecords } from './records.js';
 import type { Converter } from '../../core/types.js';
 
 export interface TableConvertOptions extends CsvSerializeOptions {
@@ -66,9 +66,7 @@ export const markdownToCsv: Converter<CsvSerializeOptions> = {
   to: 'csv',
   name: 'builtin:markdown->csv',
   convert(input, options = {}) {
-    const rows = parseMarkdownTable(String(input));
-    const { records, headers } = recordsFromRows(rows, options.header ?? true);
-    return headers.length === 0 ? '' : serializeCsv(records, options, headers);
+    return serializeCsvRows(parseMarkdownTable(String(input)), options);
   },
 };
 
@@ -77,8 +75,7 @@ export const htmlToCsv: Converter<CsvSerializeOptions> = {
   to: 'csv',
   name: 'builtin:html->csv',
   convert(input, options = {}) {
-    const { records, headers } = recordsFromRows(parseHtmlTable(String(input)), options.header ?? true);
-    return headers.length === 0 ? '' : serializeCsv(records, options, headers);
+    return serializeCsvRows(parseHtmlTable(String(input)), options);
   },
 };
 

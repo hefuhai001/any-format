@@ -99,6 +99,13 @@ describe('rowsToRecords', () => {
   it('returns nothing for empty input', () => {
     assert.deepEqual(rowsToRecords([]), []);
   });
+
+  it('keeps a __proto__ column as an own property', () => {
+    const [record] = rowsToRecords([['__proto__', 'a'], ['x', 'y']]);
+    assert.equal(Object.prototype.hasOwnProperty.call(record, '__proto__'), true);
+    assert.equal(record!['__proto__'], 'x');
+    assert.equal(record!.a, 'y');
+  });
 });
 
 describe('serializeCsv', () => {

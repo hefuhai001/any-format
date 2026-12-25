@@ -124,11 +124,5 @@ export function rowsToRecords(rows: string[][], options: CsvParseOptions = {}): 
 
   const [head, ...body] = rows;
   const keys = uniqueKeys(head ?? []);
-  return body.map((row) => {
-    const record: Record<string, string> = {};
-    keys.forEach((key, i) => {
-      record[key] = row[i] ?? '';
-    });
-    return record;
-  });
+  return body.map((row) => Object.fromEntries(keys.map((key, i) => [key, row[i] ?? ''])));
 }

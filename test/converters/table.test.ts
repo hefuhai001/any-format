@@ -44,6 +44,12 @@ describe('json -> table', () => {
     await assert.rejects(() => text('"just a string"', 'json', 'csv'), /array of objects/);
   });
 
+  it('rejects arrays of primitives', async () => {
+    await assert.rejects(() => text('[1,2]', 'json', 'csv'), /array of objects or arrays/);
+    await assert.rejects(() => text('["a","b"]', 'json', 'markdown'), /array of objects or arrays/);
+    await assert.rejects(() => text('[null]', 'json', 'html'), /array of objects or arrays/);
+  });
+
   it('rejects invalid JSON', async () => {
     await assert.rejects(() => text('{oops', 'json', 'csv'), /JSON/);
   });
@@ -130,6 +136,21 @@ describe('table -> csv', () => {
       'a,b\n1,2',
     );
   });
+
+  it('preserves duplicate headers and ragged rows', async () => {
+    assert.equal(
+      await text('| a | a |\n| --- | --- |\n| 1 | 2 |', 'markdown', 'csv'),
+      'a,a\n1,2',
+    );
+    assert.equal(
+      await text('<table><tr><th>a</th><th>a</th></tr><tr><td>1</td><td>2</td></tr></table>', 'html', 'csv'),
+      'a,a\n1,2',
+    );
+    assert.equal(
+      await text('| a |\n| --- |\n| 1 | 2 |', 'markdown', 'csv', { converterOptions: { header: false } }),
+      'a\n1,2',
+    );
+  });
 });
 
 describe('table helpers', () => {
@@ -184,6 +205,17 @@ describe('table helpers', () => {
       headers: ['0', '1'],
     });
     assert.deepEqual(recordsFromRows([]), { records: [], headers: [] });
+  });
+
+  it('disambiguates duplicate headers and keeps all columns without a header', () => {
+    assert.deepEqual(recordsFromRows([['a', 'a'], ['1', '2']]), {
+      records: [{ a: '1', a_2: '2' }],
+      headers: ['a', 'a_2'],
+    });
+    assert.deepEqual(recordsFromRows([['1'], ['2', '3']], false), {
+      records: [{ '0': '1', '1': '' }, { '0': '2', '1': '3' }],
+      headers: ['0', '1'],
+    });
   });
 
   it('converts records back to rows', () => {

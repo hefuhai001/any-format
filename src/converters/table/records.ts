@@ -1,3 +1,4 @@
+import { uniqueKeys } from '../csv/parse.js';
 import { collectHeaders } from '../csv/serialize.js';
 
 export type TableRecord = Record<string, unknown>;
@@ -9,9 +10,11 @@ export function recordsFromJson(input: unknown): TableRecord[] {
     if (data && typeof data === 'object') return [data as TableRecord];
     throw new TypeError('JSON table conversion expects an array of objects');
   }
-  return data.map((row) =>
-    Array.isArray(row) ? Object.fromEntries(row.map((value, index) => [String(index), value])) : (row as TableRecord),
-  );
+  return data.map((row) => {
+    if (Array.isArray(row)) return Object.fromEntries(row.map((value, index) => [String(index), value]));
+    if (row && typeof row === 'object') return row as TableRecord;
+    throw new TypeError('JSON table conversion expects an array of objects or arrays');
+  });
 }
 
 /** First row becomes the header; empty cells fall back to `column_N`. */
@@ -19,12 +22,13 @@ export function recordsFromRows(rows: string[][], header = true): { records: Tab
   if (rows.length === 0) return { records: [], headers: [] };
 
   if (!header) {
-    const headers = rows[0]!.map((_value, index) => String(index));
+    const width = Math.max(...rows.map((row) => row.length));
+    const headers = Array.from({ length: width }, (_value, index) => String(index));
     return { records: rows.map((row) => Object.fromEntries(headers.map((key, i) => [key, row[i] ?? '']))), headers };
   }
 
   const [head, ...body] = rows;
-  const headers = (head ?? []).map((value, i) => value || `column_${i + 1}`);
+  const headers = uniqueKeys(head ?? []);
   return {
     records: body.map((row) => Object.fromEntries(headers.map((key, i) => [key, row[i] ?? '']))),
     headers,
