@@ -1,6 +1,21 @@
 import { asBuffer, optionalImport } from '../loader.js';
 import type { ConvertInput } from '../../core/types.js';
-import type { Sharp } from 'sharp';
+
+interface SharpOutput {
+  toBuffer(): Promise<Buffer>;
+}
+
+interface SharpImage {
+  rotate(): SharpImage;
+  flatten(options: { background: string }): SharpImage;
+  metadata(): Promise<{ hasAlpha?: boolean }>;
+  jpeg(options: { quality: number; mozjpeg: boolean }): SharpOutput;
+  png(options: { compressionLevel: number }): SharpOutput;
+  webp(options: { quality: number; lossless: boolean }): SharpOutput;
+  avif(options: { quality: number; lossless: boolean }): SharpOutput;
+  tiff(options: { compression?: 'lzw'; quality?: number }): SharpOutput;
+  gif(): SharpOutput;
+}
 
 /** Raster formats the image adapter can read and write. */
 export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'avif' | 'tiff' | 'gif';
@@ -32,7 +47,7 @@ export async function convertImage(
   options: ImageConvertOptions = {},
 ): Promise<Uint8Array> {
   const mod = await optionalImport('sharp', 'sharp converts between image formats');
-  const sharp = (mod.default ?? mod) as (input: Buffer, options?: Record<string, unknown>) => Sharp;
+  const sharp = (mod.default ?? mod) as (input: Buffer, options?: Record<string, unknown>) => SharpImage;
 
   const animated = (options.animated ?? false) && ANIMATED_TARGETS.has(to);
   let image = sharp(asBuffer(input, 'image'), { animated, failOn: 'error' }).rotate();
@@ -45,7 +60,7 @@ export async function convertImage(
   return new Uint8Array(buffer);
 }
 
-function encode(image: Sharp, to: ImageFormat, options: ImageConvertOptions): Promise<Buffer> {
+function encode(image: SharpImage, to: ImageFormat, options: ImageConvertOptions): Promise<Buffer> {
   const quality = normalizeQuality(options.quality);
   const lossless = options.lossless ?? false;
 
