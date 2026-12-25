@@ -19,7 +19,8 @@ export type FormatEdges = Map<Format, Format[]>;
 export function findPath(edges: FormatEdges, from: Format, to: Format, options: FindPathOptions = {}): Format[] | undefined {
   const start = normalizeFormat(from);
   const goal = normalizeFormat(to);
-  const maxHops = options.maxHops ?? 2;
+  const requestedHops = options.maxHops ?? 2;
+  const maxHops = Number.isFinite(requestedHops) ? Math.floor(requestedHops) : 0;
   if (maxHops < 0) return undefined;
   if (start === goal) return [start];
   if (maxHops < 1) return undefined;

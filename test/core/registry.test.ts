@@ -132,6 +132,14 @@ describe('ConverterRegistry path search', () => {
     assert.deepEqual(registry.findPath('a', 'a', { maxHops: 0 }), ['a']);
   });
 
+  it('normalizes fractional and non-finite maxHops values', () => {
+    const registry = build();
+    assert.equal(registry.findPath('a', 'c', { maxHops: 1.5 }), undefined);
+    assert.deepEqual(registry.findPath('a', 'b', { maxHops: 1.5 }), ['a', 'b']);
+    assert.equal(registry.findPath('a', 'b', { maxHops: Number.NaN }), undefined);
+    assert.equal(registry.findPath('a', 'c', { maxHops: Number.POSITIVE_INFINITY }), undefined);
+  });
+
   it('never routes through disallowed nodes when via is given', () => {
     const registry = build();
     // a -> b -> c -> d needs c as an intermediate node.
