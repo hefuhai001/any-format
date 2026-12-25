@@ -94,4 +94,27 @@ describe('inline markers', () => {
       { text: ' after' },
     ]);
   });
+
+  it('tokenizes triple and nested emphasis', () => {
+    assert.deepEqual(parseInlineRuns('***both***'), [{ text: 'both', bold: true, italic: true }]);
+    assert.deepEqual(parseInlineRuns('**bold *italic***'), [
+      { text: 'bold ', bold: true },
+      { text: 'italic', bold: true, italic: true },
+    ]);
+    assert.deepEqual(parseInlineRuns('*italic **bold***'), [
+      { text: 'italic ', italic: true },
+      { text: 'bold', italic: true, bold: true },
+    ]);
+    assert.deepEqual(parseInlineRuns('__bold _italic___'), [
+      { text: 'bold ', bold: true },
+      { text: 'italic', bold: true, italic: true },
+    ]);
+    assert.equal(cleanInline('**bold *italic***'), 'bold italic');
+    assert.equal(cleanInline('__bold _italic___'), 'bold italic');
+  });
+
+  it('strips strikethrough markers and keeps spaced asterisks literal', () => {
+    assert.deepEqual(parseInlineRuns('~~gone~~'), [{ text: 'gone' }]);
+    assert.equal(cleanInline('a * b * c'), 'a * b * c');
+  });
 });
