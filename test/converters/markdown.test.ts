@@ -80,6 +80,18 @@ describe('markdown -> html inline', () => {
     assert.equal(render('use `a < b` here'), '<p>use <code>a &lt; b</code> here</p>');
   });
 
+  it('does not interpret markdown syntax inside inline code', () => {
+    assert.equal(render('`a*b*c`'), '<p><code>a*b*c</code></p>');
+    assert.equal(render('`[x](y)`'), '<p><code>[x](y)</code></p>');
+    assert.equal(render('`![a](b)` and `~~x~~`'), '<p><code>![a](b)</code> and <code>~~x~~</code></p>');
+  });
+
+  it('escapes inline code and link attributes once when escapeHtml is set', () => {
+    assert.equal(render('`a < b & c`', { escapeHtml: true }), '<p><code>a &lt; b &amp; c</code></p>');
+    assert.equal(render('[x](a&b)', { escapeHtml: true }), '<p><a href="a&amp;b">x</a></p>');
+    assert.equal(render('![a & b](i.png "t & t")', { escapeHtml: true }), '<p><img src="i.png" alt="a &amp; b" title="t &amp; t"></p>');
+  });
+
   it('renders links with and without titles', () => {
     assert.match(render('[text](https://a.b)'), /<a href="https:\/\/a\.b">text<\/a>/);
     assert.match(render('[text](https://a.b "Title")'), /<a href="https:\/\/a\.b" title="Title">text<\/a>/);
