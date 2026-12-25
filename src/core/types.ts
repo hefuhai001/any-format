@@ -46,8 +46,6 @@ export interface ConvertOptions {
   readonly maxHops?: number;
   /** Cancellation support. */
   readonly signal?: AbortSignal;
-  /** Abort (throw) when the input/target pair cannot be converted. Default `true`. */
-  readonly strict?: boolean;
 }
 
 export interface ConvertResult {
