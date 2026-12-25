@@ -57,6 +57,13 @@ export function wrapMarkdown(markdown: string, width: number): string {
       continue;
     }
 
+    const indented = /^(\s+)(.*)$/.exec(line);
+    if (indented) {
+      const prefix = indented[1]!;
+      out.push(...wrapTokens(indented[2]!, width, prefix, prefix));
+      continue;
+    }
+
     out.push(...wrapTokens(line, width, '', ''));
   }
 

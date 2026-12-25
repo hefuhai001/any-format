@@ -176,4 +176,55 @@ describe('html -> markdown inline', () => {
   it('handles an empty document', () => {
     assert.equal(render(''), '\n');
   });
+
+  it('escapes markdown syntax in text nodes', () => {
+    assert.equal(render('<p># not heading</p>'), '\\# not heading\n');
+    assert.equal(render('<p>1. item</p>'), '1\\. item\n');
+    assert.equal(render('<p>1) item</p>'), '1\\) item\n');
+    assert.equal(render('<p>---</p>'), '\\---\n');
+    assert.equal(render('<p>[not](link)</p>'), '\\[not\\](link)\n');
+    assert.equal(render('<p>~~not~~</p>'), '\\~\\~not\\~\\~\n');
+    assert.equal(render('<p>2 * 3 * 4</p>'), '2 \\* 3 \\* 4\n');
+    assert.equal(render('<p>a_b_c</p>'), 'a\\_b\\_c\n');
+  });
+
+  it('drops unsafe link and image URLs', () => {
+    assert.equal(render('<p><a href="javascript:alert(1)">x</a></p>'), 'x\n');
+    assert.equal(render('<p><img src="javascript:alert(1)" alt="x"></p>'), 'x\n');
+    assert.equal(render('<p><a href="data:text/html;base64,xxx">x</a></p>'), 'x\n');
+  });
+
+  it('keeps entity-encoded tag text as literal text', () => {
+    assert.equal(render('<p>&lt;b&gt;hi&lt;/b&gt;</p>'), '\\<b>hi\\</b>\n');
+    assert.equal(render('<p>&lt;img src=x&gt;</p>'), '\\<img src=x>\n');
+    assert.equal(render('<p>&lt;br&gt;</p>'), '\\<br>\n');
+    assert.equal(render('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'), '\\<script>alert(1)\\</script>\n');
+  });
+
+  it('keeps images without alt text and formatting inside links', () => {
+    assert.equal(render('<p><img src="x.png"></p>'), '![](x.png)\n');
+    assert.equal(render('<p><a href="https://x"><strong>bold</strong></a></p>'), '[**bold**](https://x)\n');
+    assert.equal(render('<p><a href="https://x"><img src="i.png" alt="a"></a></p>'), '[![a](i.png)](https://x)\n');
+  });
+
+  it('preserves nested list order and ordered list start values', () => {
+    assert.equal(
+      render('<ul><li>a<ol><li>1</li></ol><ul><li>b</li></ul></li></ul>'),
+      '- a\n   1. 1\n   - b\n',
+    );
+    assert.equal(
+      render('<ul><li>a<ul><li>b</li></ul><ol><li>1</li></ol></li></ul>'),
+      '- a\n   - b\n   1. 1\n',
+    );
+    assert.equal(render('<ol start="3"><li>a</li><li>b</li></ol>'), '3. a\n4. b\n');
+  });
+
+  it('keeps list continuation indentation when wrapping', () => {
+    const markdown = render('<ul><li>a<br>b c d e f g h i j k l m n o p</li></ul>', { wrap: 10 });
+    assert.match(markdown, /^- a\n {3}b/);
+  });
+
+  it('uses a longer fence for inline code containing backticks', () => {
+    assert.equal(render('<p><code>a`b</code></p>'), '``a`b``\n');
+  });
 });
