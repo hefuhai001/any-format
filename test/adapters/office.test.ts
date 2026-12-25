@@ -114,6 +114,13 @@ describe('docx', () => {
     assert.match(xml, /<w:i\/>/);
   });
 
+  it('preserves nested list levels in docx', async () => {
+    const { unzipSync, strFromU8 } = await import('fflate');
+    const docx = await asBinary('- a\n  - b', 'markdown', 'docx');
+    const xml = strFromU8(unzipSync(docx)['word/document.xml']!);
+    assert.match(xml, /<w:ilvl w:val="1"\/>/);
+  });
+
   it('reaches docx from csv through the markdown chain', async () => {
     assert.equal(canConvert('csv', 'docx'), true);
     const result = await convert(csv, 'csv', 'docx');

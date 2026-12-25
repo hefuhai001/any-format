@@ -47,15 +47,16 @@ export async function writeDocx(blocks: Block[], options: DocxWriteOptions = {})
       case 'paragraph':
         return [new Paragraph({ children: runs(block.text), spacing: { after: 160 } })];
       case 'list':
-        return block.items.map(
-          (item) =>
-            new Paragraph({
-              children: runs(item),
-              bullet: block.ordered ? undefined : { level: 0 },
-              numbering: block.ordered ? { reference: 'ordered-list', level: 0 } : undefined,
-              spacing: { after: 60 },
-            }),
-        );
+        return block.items.map((item, index) => {
+          const level = block.levels?.[index] ?? 0;
+          const ordered = block.orderedItems?.[index] ?? block.ordered;
+          return new Paragraph({
+            children: runs(item),
+            bullet: ordered ? undefined : { level },
+            numbering: ordered ? { reference: 'ordered-list', level } : undefined,
+            spacing: { after: 60 },
+          });
+        });
       case 'code':
         return block.text.split('\n').map(
           (line) =>
@@ -85,7 +86,12 @@ export async function writeDocx(blocks: Block[], options: DocxWriteOptions = {})
       config: [
         {
           reference: 'ordered-list',
-          levels: [{ level: 0, format: 'decimal', text: '%1.', alignment: AlignmentType.START }],
+          levels: Array.from({ length: 6 }, (_, level) => ({
+            level,
+            format: 'decimal' as const,
+            text: `%${level + 1}.`,
+            alignment: AlignmentType.START,
+          })),
         },
       ],
     },

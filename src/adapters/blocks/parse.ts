@@ -70,13 +70,23 @@ export function parseMarkdownBlocks(markdown: string): Block[] {
     if (/^\s*([-*+]|\d+\.)\s+/.test(line)) {
       const ordered = /^\s*\d+\./.test(line);
       const items: string[] = [];
+      const levels: number[] = [];
+      const orderedItems: boolean[] = [];
+      const indents: number[] = [];
+
       while (index < lines.length) {
-        const match = /^\s*([-*+]|\d+\.)\s+(.*)$/.exec(lines[index]!);
+        const match = /^(\s*)([-*+]|\d+\.)\s+(.*)$/.exec(lines[index]!);
         if (!match) break;
-        items.push(match[2]!);
+        const indent = match[1]!.replace(/\t/g, '  ').length;
+        while (indents.length > 0 && indent < indents[indents.length - 1]!) indents.pop();
+        if (indents.length === 0 || indent > indents[indents.length - 1]!) indents.push(indent);
+        items.push(match[3]!);
+        levels.push(indents.length - 1);
+        orderedItems.push(/^\d+\./.test(match[2]!));
         index += 1;
       }
-      blocks.push({ type: 'list', ordered, items });
+
+      blocks.push({ type: 'list', ordered, items, levels, orderedItems });
       continue;
     }
 

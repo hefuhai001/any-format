@@ -46,12 +46,22 @@ export async function writePdf(blocks: Block[], options: PdfWriteOptions = {}): 
       case 'paragraph':
         doc.font(font('Helvetica')).fontSize(base).text(cleanInline(block.text), { paragraphGap: 6, align: 'left' });
         break;
-      case 'list':
+      case 'list': {
+        const counters: number[] = [];
         block.items.forEach((item, index) => {
-          const marker = block.ordered ? `${index + 1}.` : '•';
-          doc.font(font('Helvetica')).fontSize(base).text(`${marker} ${cleanInline(item)}`, { indent: 12, paragraphGap: 3 });
+          const level = block.levels?.[index] ?? 0;
+          const ordered = block.orderedItems?.[index] ?? block.ordered;
+          if (ordered) counters[level] = (counters[level] ?? 0) + 1;
+          else counters[level] = 0;
+          counters.length = level + 1;
+          const marker = ordered ? `${counters[level]}.` : '•';
+          doc
+            .font(font('Helvetica'))
+            .fontSize(base)
+            .text(`${marker} ${cleanInline(item)}`, { indent: 12 + level * 12, paragraphGap: 3 });
         });
         break;
+      }
       case 'code':
         doc.font(options.fontPath ? 'custom' : 'Courier')
           .fontSize(Math.max(base - 1, 7))

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { cleanInline, parseInlineRuns } from '../../src/adapters/blocks/inline.js';
 import { parseMarkdownBlocks } from '../../src/adapters/blocks/parse.js';
+import { blocksToSlides } from '../../src/adapters/pptx/write.js';
 import { convert } from '../../src/index.js';
 
 describe('parseMarkdownBlocks code fences', () => {
@@ -33,6 +34,35 @@ describe('parseMarkdownBlocks code fences', () => {
   it('converts markdown with a spaced fence info string to docx', async () => {
     const result = await convert('```js html\nconst a = 1;\n```', 'markdown', 'docx');
     assert.ok((result.data as Uint8Array).byteLength > 0);
+  });
+});
+
+describe('parseMarkdownBlocks lists', () => {
+  it('preserves nested list levels and item markers', () => {
+    assert.deepEqual(parseMarkdownBlocks('- a\n  - b\n- c'), [
+      {
+        type: 'list',
+        ordered: false,
+        items: ['a', 'b', 'c'],
+        levels: [0, 1, 0],
+        orderedItems: [false, false, false],
+      },
+    ]);
+    assert.deepEqual(parseMarkdownBlocks('1. a\n   1. b\n2. c'), [
+      {
+        type: 'list',
+        ordered: true,
+        items: ['a', 'b', 'c'],
+        levels: [0, 1, 0],
+        orderedItems: [true, true, true],
+      },
+    ]);
+  });
+
+  it('indents nested items in pptx slides', () => {
+    assert.deepEqual(blocksToSlides(parseMarkdownBlocks('- a\n  - b')), [
+      { title: 'Untitled', body: ['a', '  b'] },
+    ]);
   });
 });
 

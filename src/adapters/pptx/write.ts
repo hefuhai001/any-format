@@ -58,11 +58,21 @@ export function blocksToSlides(blocks: Block[]): SlidePlan[] {
       case 'paragraph':
         slide.body.push(cleanInline(block.text));
         break;
-      case 'list':
+      case 'list': {
+        const counters: number[] = [];
         slide.body.push(
-          ...block.items.map((item, i) => (block.ordered ? `${i + 1}. ${cleanInline(item)}` : cleanInline(item))),
+          ...block.items.map((item, i) => {
+            const level = block.levels?.[i] ?? 0;
+            const ordered = block.orderedItems?.[i] ?? block.ordered;
+            if (ordered) counters[level] = (counters[level] ?? 0) + 1;
+            else counters[level] = 0;
+            counters.length = level + 1;
+            const marker = ordered ? `${counters[level]}. ` : '';
+            return `${'  '.repeat(level)}${marker}${cleanInline(item)}`;
+          }),
         );
         break;
+      }
       case 'code':
         slide.body.push(...block.text.split('\n').slice(0, 12));
         break;
