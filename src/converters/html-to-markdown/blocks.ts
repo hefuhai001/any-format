@@ -8,7 +8,7 @@ const CODE_PLACEHOLDER = /\u0000CODE(\d+)\u0000/g;
 /** Block-level HTML → markdown serializer. */
 export function convertBlocks(html: string, bullet: string, options: HtmlToMarkdownOptions): string {
   const codeBlocks: string[] = [];
-  let out = protectCodeBlocks(html, codeBlocks);
+  let out = protectCodeBlocks(html, codeBlocks).replace(/<br\s*\/?>/gi, '  \n');
 
   // Lists first: nesting is resolved by balance-scanning the tags, which a
   // non-greedy regex cannot do.

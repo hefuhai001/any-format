@@ -33,6 +33,11 @@ describe('html -> markdown headings and blocks', () => {
     assert.match(render('<p>a<br>b</p>'), /a {2}\nb/);
   });
 
+  it('turns br outside block elements into a hard line break', () => {
+    assert.equal(render('<div>a<br>b</div>'), 'a  \nb\n');
+    assert.equal(render('a<br>b'), 'a  \nb\n');
+  });
+
   it('collapses div boundaries into paragraph breaks', () => {
     assert.equal(render('<div>a</div><div>b</div>'), 'a\n\nb\n');
   });
