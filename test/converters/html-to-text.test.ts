@@ -63,6 +63,16 @@ describe('html -> text inline', () => {
     assert.equal(render('<p><img src="a.png" alt=""></p>'), '');
   });
 
+  it('falls back to the image source when alt is missing', () => {
+    assert.equal(render('<p><img src="a.png"></p>'), 'a.png');
+    assert.equal(render('<p><img alt="pic" src="a.png"></p>'), 'pic');
+  });
+
+  it('drops links with an empty label', () => {
+    assert.equal(render('<p><a href="https://a.b"></a></p>'), '');
+    assert.equal(render('<p><a href="https://a.b">   </a></p>'), '');
+  });
+
   it('decodes named, decimal and hex entities', () => {
     assert.equal(render('<p>&amp; &lt; &gt; &quot; &apos;</p>'), '& < > " \'');
     assert.equal(render('<p>&nbsp;x</p>'), 'x');

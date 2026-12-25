@@ -40,9 +40,15 @@ export const htmlToText: Converter<HtmlToTextOptions> = {
       .replace(/<hr\s*\/?>/gi, '\n\n')
       .replace(/<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_m, href: string, label: string) => {
         const text = label.replace(/<[^>]+>/g, '').trim();
-        return text && text !== href ? `${text} (${href})` : href;
+        if (!text) return '';
+        return text !== href ? `${text} (${href})` : href;
       })
-      .replace(/<img\b[^>]*alt=["']([^"']*)["'][^>]*>/gi, (_m, alt: string) => alt)
+      .replace(/<img\b[^>]*>/gi, (tag: string) => {
+        const alt = /\balt=["']([^"']*)["']/i.exec(tag)?.[1];
+        if (alt !== undefined) return alt;
+        const src = /\bsrc=["']([^"']+)["']/i.exec(tag)?.[1];
+        return src ?? '';
+      })
       .replace(/<\/t[dh]>\s*(?=<t[dh]\b)/gi, CELL_SEPARATOR)
       .replace(/<\/tr>/gi, '\n')
       .replace(/<tr\b[^>]*>/gi, '')
