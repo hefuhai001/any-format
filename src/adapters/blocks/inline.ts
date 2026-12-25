@@ -17,7 +17,7 @@ export function cleanInline(text: string): string {
 export function parseInlineRuns(text: string): InlineRun[] {
   const runs: InlineRun[] = [];
   const pattern =
-    /(\*\*)(.+?)\1|(?<![\p{L}\p{N}_])(__)(.+?)\3(?![\p{L}\p{N}_])|(\*)(.+?)\5|(?<![\p{L}\p{N}_])(_)(.+?)\7(?![\p{L}\p{N}_])|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)[^)]*\)/gu;
+    /(\*\*)(.+?)\1|(?<![\p{L}\p{N}_])(__)(.+?)\3(?![\p{L}\p{N}_])|(\*)(.+?)\5|(?<![\p{L}\p{N}_])(_)(.+?)\7(?![\p{L}\p{N}_])|`([^`]+)`|!\[([^\]]*)\]\(([^)\s]+)[^)]*\)|\[([^\]]+)\]\(([^)\s]+)[^)]*\)/gu;
   let last = 0;
   let match: RegExpExecArray | null;
 
@@ -28,7 +28,8 @@ export function parseInlineRuns(text: string): InlineRun[] {
     else if (match[6] !== undefined) runs.push({ text: match[6], italic: true });
     else if (match[8] !== undefined) runs.push({ text: match[8], italic: true });
     else if (match[9] !== undefined) runs.push({ text: match[9], code: true });
-    else if (match[10] !== undefined) runs.push({ text: `${match[10]} (${match[11]})` });
+    else if (match[10] !== undefined) runs.push({ text: match[10] });
+    else if (match[12] !== undefined) runs.push({ text: `${match[12]} (${match[13]})` });
     last = match.index + match[0].length;
   }
 

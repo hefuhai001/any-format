@@ -55,4 +55,13 @@ describe('inline markers', () => {
       { text: 'bold', bold: true },
     ]);
   });
+
+  it('turns image syntax into its alt text', () => {
+    assert.deepEqual(parseInlineRuns('![alt](img.png)'), [{ text: 'alt' }]);
+    assert.deepEqual(parseInlineRuns('before ![alt](img.png) after'), [
+      { text: 'before ' },
+      { text: 'alt' },
+      { text: ' after' },
+    ]);
+  });
 });
