@@ -1,3 +1,4 @@
+import { escapeMarkdownText } from './markdown/escape.js';
 import type { Converter } from '../core/types.js';
 
 export interface TextToMarkdownOptions {
@@ -15,9 +16,7 @@ export const textToMarkdown: Converter<TextToMarkdownOptions> = {
   name: 'builtin:text->markdown',
   convert(input, options = {}) {
     let text = String(input).replace(/\r\n?/g, '\n').trim();
-    if (options.escape) {
-      text = text.replace(/([\\`*_[\]])/g, '\\$1').replace(/^(#{1,6}\s|>\s|[-*+]\s|\d+\.\s)/gm, '\\$1');
-    }
+    if (options.escape) text = escapeMarkdownText(text);
     return `${text.replace(/\n{3,}/g, '\n\n')}\n`;
   },
 };

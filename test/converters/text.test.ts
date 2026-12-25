@@ -80,6 +80,17 @@ describe('text -> markdown', () => {
     assert.equal(render('# heading\n\n- item\n\n*bold*', { escape: true }), '\\# heading\n\n\\- item\n\n\\*bold\\*\n');
   });
 
+  it('escapes ordered lists, rules, quotes, and inline constructs', () => {
+    assert.equal(render('1. item', { escape: true }), '1\\. item\n');
+    assert.equal(render('1) item', { escape: true }), '1\\) item\n');
+    assert.equal(render('---', { escape: true }), '\\---\n');
+    assert.equal(render('>quote', { escape: true }), '\\>quote\n');
+    assert.equal(render('~~x~~', { escape: true }), '\\~\\~x\\~\\~\n');
+    assert.equal(render('![alt](x)', { escape: true }), '!\\[alt\\](x)\n');
+    assert.equal(render('<b>x</b>', { escape: true }), '\\<b>x\\</b>\n');
+    assert.equal(render('==x==', { escape: true }), '\\=\\=x\\=\\=\n');
+  });
+
   it('trims surrounding whitespace', () => {
     assert.equal(render('\n\n  x  \n\n'), 'x\n');
   });

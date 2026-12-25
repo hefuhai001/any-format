@@ -1,4 +1,5 @@
 import { decodeEntities } from '../entities.js';
+import { escapeMarkdownText } from '../markdown/escape.js';
 import { safeUrl } from '../markdown/inline.js';
 
 const EMPHASIS_MARKERS: Record<string, string> = {
@@ -161,26 +162,4 @@ function formatCodeSpan(code: string): string {
   const fence = '`'.repeat(Math.max(1, ...runs.map((run) => run.length + 1)));
   const pad = code.trim() !== '' && /^[ `]|[ `]$/.test(code) ? ' ' : '';
   return `${fence}${pad}${code}${pad}${fence}`;
-}
-
-function escapeMarkdownText(text: string): string {
-  let out = text
-    .replace(/\\/g, '\\\\')
-    .replace(/([`*_\[\]~<])/g, '\\$1')
-    .replace(/==/g, '\\=\\=')
-    .replace(/&(?=[a-zA-Z#])/g, '&amp;');
-
-  out = out
-    .split('\n')
-    .map((line) => {
-      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line) || /^\s*(=+|-+)\s*$/.test(line)) {
-        return line.replace(/^(\s*)(.)/, '$1\\$2');
-      }
-      return line
-        .replace(/^(\s*)([#>\-+=])(?=\s|$)/, '$1\\$2')
-        .replace(/^(\s*)(\d+)([.)])(?=\s|$)/, '$1$2\\$3');
-    })
-    .join('\n');
-
-  return out;
 }
