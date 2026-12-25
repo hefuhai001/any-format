@@ -106,6 +106,47 @@ describe('html -> markdown tables', () => {
   });
 });
 
+describe('html -> markdown wrapping', () => {
+  it('wraps long paragraphs at the requested width', () => {
+    const source = 'word '.repeat(12).trim();
+    const markdown = render(`<p>${source}</p>`, { wrap: 20 });
+    const lines = markdown.trimEnd().split('\n');
+    assert.ok(lines.length > 1);
+    for (const line of lines) assert.ok(line.length <= 20, line);
+    assert.equal(lines.join(' '), source);
+  });
+
+  it('does not wrap code blocks, tables or headings', () => {
+    const title = 'Title '.repeat(10).trim();
+    const code = 'x'.repeat(80);
+    const markdown = render(
+      `<h1>${title}</h1><pre><code>${code}</code></pre><table><tr><th>a</th><th>b</th></tr><tr><td>1</td><td>2</td></tr></table>`,
+      { wrap: 20 },
+    );
+    assert.match(markdown, new RegExp(`^# ${title}$`, 'm'));
+    assert.match(markdown, new RegExp(code));
+    assert.match(markdown, /\| a \| b \|/);
+  });
+
+  it('wraps list items and blockquotes with hanging indentation', () => {
+    const list = render(`<ul><li>${'item '.repeat(8).trim()}</li></ul>`, { wrap: 20 });
+    const listLines = list.trimEnd().split('\n');
+    assert.ok(listLines.length > 1);
+    assert.match(listLines[0]!, /^- item/);
+    for (const line of listLines.slice(1)) assert.match(line, /^ {2}\S/);
+
+    const quote = render(`<blockquote><p>${'quote '.repeat(8).trim()}</p></blockquote>`, { wrap: 20 });
+    const quoteLines = quote.trimEnd().split('\n');
+    assert.ok(quoteLines.length > 1);
+    for (const line of quoteLines) assert.match(line, /^> /);
+  });
+
+  it('keeps inline links intact when wrapping', () => {
+    const markdown = render('<p>see <a href="https://example.com/a/b">a link label</a> now</p>', { wrap: 20 });
+    assert.match(markdown, /\[a link label\]\(https:\/\/example\.com\/a\/b\)/);
+  });
+});
+
 describe('html -> markdown inline', () => {
   it('renders emphasis and strikethrough', () => {
     assert.equal(render('<p><strong>b</strong></p>'), '**b**\n');

@@ -1,5 +1,6 @@
 import { convertBlocks, normalizeBlocks } from './blocks.js';
 import { DEFAULT_BULLET, type HtmlToMarkdownOptions } from './types.js';
+import { wrapMarkdown } from './wrap.js';
 import type { Converter } from '../../core/types.js';
 
 export type { HtmlToMarkdownOptions } from './types.js';
@@ -20,6 +21,7 @@ export const htmlToMarkdown: Converter<HtmlToMarkdownOptions> = {
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/<(script|style|head)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
 
-    return normalizeBlocks(convertBlocks(source, bullet, options));
+    const markdown = normalizeBlocks(convertBlocks(source, bullet, options));
+    return options.wrap && options.wrap > 0 ? wrapMarkdown(markdown, options.wrap) : markdown;
   },
 };
