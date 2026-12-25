@@ -82,6 +82,7 @@ describe('markdown -> html blocks', () => {
   it('renders setext headings', () => {
     assert.equal(render('Title\n==='), '<h1>Title</h1>');
     assert.equal(render('Title\n---'), '<h2>Title</h2>');
+    assert.equal(render('Title\n  ---'), '<h2>Title</h2>');
     assert.equal(render('---'), '<hr>');
   });
 

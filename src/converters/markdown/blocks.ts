@@ -85,7 +85,7 @@ export function renderBlocks(lines: string[], options: MarkdownToHtmlOptions = {
       continue;
     }
 
-    const setext = /^(=+|-+)\s*$/.exec(lines[index + 1] ?? '');
+    const setext = /^ {0,3}(=+|-+)\s*$/.exec(lines[index + 1] ?? '');
     if (setext && line.trim() !== '') {
       const level = setext[1]![0] === '=' ? 1 : 2;
       out.push(`<h${level}>${renderInline(line.trim(), options)}</h${level}>`);
