@@ -50,6 +50,13 @@ describe('detectFormat', () => {
     assert.notEqual(detectFormat('single line, only').format, 'csv');
   });
 
+  it('detects csv with quoted commas, quoted newlines, and CR line endings', () => {
+    assert.equal(detectFormat('a,b\n"x,y",2').format, 'csv');
+    assert.equal(detectFormat('a,b\n"x\ny",2').format, 'csv');
+    assert.equal(detectFormat('a,b\r1,2\r3,4').format, 'csv');
+    assert.notEqual(detectFormat('a,b\n"x,y",2,3').format, 'csv');
+  });
+
   it('detects xml declarations', () => {
     assert.deepEqual(detectFormat('  <?xml version="1.0"?><root/>'), { format: 'xml', confidence: 1 });
   });

@@ -1,3 +1,4 @@
+import { parseCsv } from '../../converters/csv/parse.js';
 import { normalizeFormat } from '../format.js';
 import type { DetectResult, FormatDetector } from '../types.js';
 
@@ -45,9 +46,9 @@ const detectors: FormatDetector[] = [
   {
     format: 'csv',
     score(sample) {
-      const lines = sample.split(/\r?\n/).filter((line) => line.trim().length > 0).slice(0, 10);
-      if (lines.length < 2) return 0;
-      const counts = lines.map((line) => line.split(',').length);
+      const rows = parseCsv(sample, { header: false }).slice(0, 10);
+      if (rows.length < 2) return 0;
+      const counts = rows.map((row) => row.length);
       return counts.every((count) => count > 1 && count === counts[0]) ? 0.6 : 0;
     },
   },
