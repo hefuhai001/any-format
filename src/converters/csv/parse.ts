@@ -22,6 +22,7 @@ export function parseCsv(source: string, options: CsvParseOptions = {}): string[
   let inQuotes = false;
   let fieldQuoted = false;
   let rowQuoted = false;
+  let afterQuote = false;
   let index = 0;
 
   const pushField = () => {
@@ -29,6 +30,7 @@ export function parseCsv(source: string, options: CsvParseOptions = {}): string[
     row.push(trim && !fieldQuoted ? field.trim() : field);
     field = '';
     fieldQuoted = false;
+    afterQuote = false;
   };
   const pushRow = () => {
     pushField();
@@ -49,6 +51,7 @@ export function parseCsv(source: string, options: CsvParseOptions = {}): string[
           continue;
         }
         inQuotes = false;
+        afterQuote = true;
         index += 1;
         continue;
       }
@@ -57,7 +60,16 @@ export function parseCsv(source: string, options: CsvParseOptions = {}): string[
       continue;
     }
 
-    if (char === quote && field === '') {
+    if (afterQuote) {
+      if (trim && (char === ' ' || char === '\t')) {
+        index += 1;
+        continue;
+      }
+      afterQuote = false;
+    }
+
+    if (char === quote && (field === '' || (trim && field.trim() === ''))) {
+      if (trim) field = '';
       inQuotes = true;
       fieldQuoted = true;
       rowQuoted = true;

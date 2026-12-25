@@ -58,6 +58,11 @@ describe('parseCsv', () => {
     assert.deepEqual(parseCsv('" x ",y', { trim: true }), [[' x ', 'y']]);
   });
 
+  it('recognizes quoted fields preceded or followed by whitespace when trimming', () => {
+    assert.deepEqual(parseCsv('a, "b,c"', { trim: true }), [['a', 'b,c']]);
+    assert.deepEqual(parseCsv('"a" , b', { trim: true }), [['a', 'b']]);
+  });
+
   it('keeps an empty first field', () => {
     assert.deepEqual(parseCsv(',b\n1,2'), [
       ['', 'b'],
