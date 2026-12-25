@@ -47,6 +47,17 @@ describe('spreadsheet formats', () => {
     assert.deepEqual(JSON.parse(await asText(xlsx, 'xlsx', 'json')), [{ a: '1', a_2: '2' }]);
   });
 
+  it('preserves worksheet headers when exporting csv', async () => {
+    const headerOnly = await asBinary('a,b', 'csv', 'xlsx');
+    assert.equal(await asText(headerOnly, 'xlsx', 'csv'), 'a,b');
+
+    const duplicate = await asBinary('a,a\n1,2', 'csv', 'xlsx');
+    assert.equal(await asText(duplicate, 'xlsx', 'csv'), 'a,a\n1,2');
+
+    const blank = await asBinary(',b\n1,2', 'csv', 'xlsx');
+    assert.equal(await asText(blank, 'xlsx', 'csv'), ',b\n1,2');
+  });
+
   it('reads a worksheet as a markdown table', async () => {
     const xlsx = await asBinary(csv, 'csv', 'xlsx');
     const table = await asText(xlsx, 'xlsx', 'markdown');

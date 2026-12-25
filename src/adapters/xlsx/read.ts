@@ -1,5 +1,5 @@
 import { asBuffer, optionalImport } from '../loader.js';
-import { collectHeaders, serializeCsv, type CsvSerializeOptions } from '../../converters/csv/index.js';
+import { serializeCsvRows, type CsvSerializeOptions } from '../../converters/csv/index.js';
 import { uniqueKeys } from '../../converters/csv/parse.js';
 import { renderHtmlTable, renderMarkdownTable } from '../../converters/table/index.js';
 import type { ConvertInput, Converter, Format } from '../../core/types.js';
@@ -68,9 +68,7 @@ export function makeReadConverters(from: Format): Converter<any>[] {
       name: `adapter:${from}->csv`,
       async convert(input: ConvertInput, options: SpreadsheetReadOptions & CsvSerializeOptions = {}) {
         const { rows } = await readRows(input, options);
-        const header = options.header ?? true;
-        const records = rowsToRecords(rows, header);
-        return serializeCsv(records, options, header ? collectHeaders(records) : undefined);
+        return serializeCsvRows(rows, options);
       },
     },
     {
