@@ -58,4 +58,15 @@ describe('isConversionError', () => {
     assert.equal(isConversionError(null), false);
     assert.equal(isConversionError(undefined), false);
   });
+
+  it('recognizes errors from another copy of the package', () => {
+    const foreign = Object.assign(new Error('x'), { name: 'ConversionError', code: 'CONVERTER_FAILED' });
+    const foreignUnsupported = Object.assign(new Error('x'), {
+      name: 'UnsupportedConversionError',
+      code: 'UNSUPPORTED_CONVERSION',
+    });
+    assert.equal(isConversionError(foreign), true);
+    assert.equal(isConversionError(foreignUnsupported), true);
+    assert.equal(isConversionError(Object.assign(new Error('x'), { name: 'Error', code: 'CONVERTER_FAILED' })), false);
+  });
 });

@@ -40,6 +40,18 @@ export class InvalidInputError extends ConversionError {
   }
 }
 
+const ERROR_CODES = new Set<ErrorCode>(['UNSUPPORTED_CONVERSION', 'CONVERTER_FAILED', 'INVALID_INPUT', 'ABORTED']);
+const ERROR_NAMES = new Set(['ConversionError', 'UnsupportedConversionError', 'InvalidInputError']);
+
 export function isConversionError(error: unknown): error is ConversionError {
-  return error instanceof ConversionError;
+  if (error instanceof ConversionError) return true;
+  if (!error || typeof error !== 'object') return false;
+  const candidate = error as { name?: unknown; code?: unknown; message?: unknown };
+  return (
+    typeof candidate.message === 'string' &&
+    typeof candidate.code === 'string' &&
+    ERROR_CODES.has(candidate.code as ErrorCode) &&
+    typeof candidate.name === 'string' &&
+    ERROR_NAMES.has(candidate.name)
+  );
 }
