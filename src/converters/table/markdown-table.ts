@@ -13,14 +13,26 @@ export function escapeTableCell(value: unknown): string {
 }
 
 /** Render a GitHub-flavoured markdown table from a header row plus body rows. */
-export function renderMarkdownTable(rows: string[][], align?: TableAlign): string {
-  const [header, ...body] = rows;
-  if (!header || header.length === 0) return '';
-
+export function renderMarkdownTable(rows: string[][], align?: TableAlign, header = true): string {
+  if (rows.length === 0) return '';
   const separator = SEPARATORS[align ?? 'left'];
+
+  if (!header) {
+    const width = Math.max(...rows.map((row) => row.length));
+    if (width === 0) return '';
+    const emptyHeader = Array.from({ length: width }, () => '');
+    return [
+      `| ${emptyHeader.map(escapeTableCell).join(' | ')} |`,
+      `| ${emptyHeader.map(() => separator).join(' | ')} |`,
+      ...rows.map((row) => `| ${row.map(escapeTableCell).join(' | ')} |`),
+    ].join('\n');
+  }
+
+  const [head, ...body] = rows;
+  if (!head || head.length === 0) return '';
   return [
-    `| ${header.map(escapeTableCell).join(' | ')} |`,
-    `| ${header.map(() => separator).join(' | ')} |`,
+    `| ${head.map(escapeTableCell).join(' | ')} |`,
+    `| ${head.map(() => separator).join(' | ')} |`,
     ...body.map((row) => `| ${row.map(escapeTableCell).join(' | ')} |`),
   ].join('\n');
 }

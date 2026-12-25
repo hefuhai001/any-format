@@ -50,10 +50,13 @@ export function rowsToRecords(rows: SheetRow[], header = true): Record<string, u
 
 /** Header row + body rows as string cells, ready for the shared table renderers. */
 function toTableRows(rows: SheetRow[], header: boolean): string[][] {
-  const records = rowsToRecords(rows, header);
-  const headers = header ? collectHeaders(records) : records.length > 0 ? Object.keys(records[0]!) : [];
-  const body = records.map((record) => headers.map((key) => String(record[key] ?? '')));
-  return headers.length > 0 ? [headers, ...body] : body;
+  const cells = rows.map((row) => row.map((value) => String(value ?? '')));
+  if (!header) return cells;
+
+  const [head, ...body] = cells;
+  if (!head) return [];
+  const headers = head.map((value, i) => value || `column_${i + 1}`);
+  return [headers, ...body.map((row) => headers.map((_, i) => row[i] ?? ''))];
 }
 
 export function makeReadConverters(from: Format): Converter<any>[] {
@@ -84,7 +87,8 @@ export function makeReadConverters(from: Format): Converter<any>[] {
       name: `adapter:${from}->markdown`,
       async convert(input: ConvertInput, options: SpreadsheetReadOptions = {}) {
         const { rows } = await readRows(input, options);
-        return renderMarkdownTable(toTableRows(rows, options.header ?? true));
+        const header = options.header ?? true;
+        return renderMarkdownTable(toTableRows(rows, header), undefined, header);
       },
     },
     {
@@ -93,7 +97,8 @@ export function makeReadConverters(from: Format): Converter<any>[] {
       name: `adapter:${from}->html`,
       async convert(input: ConvertInput, options: SpreadsheetReadOptions = {}) {
         const { rows } = await readRows(input, options);
-        return renderHtmlTable(toTableRows(rows, options.header ?? true));
+        const header = options.header ?? true;
+        return renderHtmlTable(toTableRows(rows, header), undefined, header);
       },
     },
     {

@@ -49,6 +49,17 @@ describe('spreadsheet formats', () => {
     assert.match(table, /\| Bob \| 25 \| Shanghai, CN \|/);
   });
 
+  it('omits the header row when header is disabled for markdown and html', async () => {
+    const xlsx = await asBinary('a,b\n1,2', 'csv', 'xlsx');
+    const markdown = await asText(xlsx, 'xlsx', 'markdown', { converterOptions: { header: false } });
+    assert.equal(markdown, '|  |  |\n| --- | --- |\n| a | b |\n| 1 | 2 |');
+
+    const html = await asText(xlsx, 'xlsx', 'html', { converterOptions: { header: false } });
+    assert.ok(!html.includes('<thead>'));
+    assert.match(html, /<tr><td>a<\/td><td>b<\/td><\/tr>/);
+    assert.match(html, /<tr><td>1<\/td><td>2<\/td><\/tr>/);
+  });
+
   it('selects a worksheet by name and rejects unknown sheets', async () => {
     const xlsx = await asBinary(csv, 'csv', 'xlsx', { converterOptions: { sheetName: 'People' } });
     const rows = await asText(xlsx, 'xlsx', 'csv', { converterOptions: { sheet: 'People' } });

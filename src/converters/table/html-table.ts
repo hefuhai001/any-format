@@ -3,17 +3,27 @@ import { escapeText } from '../escape.js';
 import type { TableAlign } from './markdown-table.js';
 
 /** Render a header row plus body rows as a standalone `<table>` block. */
-export function renderHtmlTable(rows: string[][], align?: TableAlign): string {
-  const [header, ...body] = rows;
-  if (!header || header.length === 0) return '';
-
+export function renderHtmlTable(rows: string[][], align?: TableAlign, header = true): string {
+  if (rows.length === 0) return '';
   const style = align ? ` style="text-align:${align}"` : '';
   const cell = (tag: string, value: string) => `<${tag}${style}>${escapeText(value)}</${tag}>`;
 
+  if (!header) {
+    return [
+      '<table>',
+      '<tbody>',
+      ...rows.map((row) => `<tr>${row.map((value) => cell('td', value)).join('')}</tr>`),
+      '</tbody>',
+      '</table>',
+    ].join('\n');
+  }
+
+  const [head, ...body] = rows;
+  if (!head || head.length === 0) return '';
   return [
     '<table>',
     '<thead>',
-    `<tr>${header.map((value) => cell('th', value)).join('')}</tr>`,
+    `<tr>${head.map((value) => cell('th', value)).join('')}</tr>`,
     '</thead>',
     '<tbody>',
     ...body.map((row) => `<tr>${row.map((value) => cell('td', value)).join('')}</tr>`),
