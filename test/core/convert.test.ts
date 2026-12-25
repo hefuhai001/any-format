@@ -221,6 +221,25 @@ describe('errors and cancellation', () => {
     );
   });
 
+  it('aborts when the final converter aborts before returning', async () => {
+    const local = new ConverterRegistry();
+    const controller = new AbortController();
+
+    local.register({
+      from: 'a',
+      to: 'b',
+      convert: () => {
+        controller.abort();
+        return 'x';
+      },
+    });
+
+    await assert.rejects(
+      () => runConversion(local, 'start', 'a', 'b', { signal: controller.signal }),
+      (error: unknown) => error instanceof ConversionError && error.code === 'ABORTED',
+    );
+  });
+
   it('reports a converter that disappears mid-flight', async () => {
     const local = new ConverterRegistry();
     let disposeB: () => void = () => {};

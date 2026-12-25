@@ -45,6 +45,7 @@ export async function runConversion(
       current = await converter.convert(current, options.converterOptions, ctx);
     } catch (error) {
       if (error instanceof ConversionError) throw error;
+      ctx.throwIfAborted();
       throw new ConversionError(
         `Converter "${converter.name ?? `${stepFrom}->${stepTo}`}" failed: ${error instanceof Error ? error.message : String(error)}`,
         'CONVERTER_FAILED',
@@ -52,6 +53,7 @@ export async function runConversion(
       );
     }
 
+    ctx.throwIfAborted();
     assertInput(current);
   }
 
