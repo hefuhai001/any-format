@@ -182,6 +182,28 @@ describe('pptx', () => {
     assert.match(md, /## 1\. One/);
     assert.match(md, /## 2\. Two/);
   });
+
+  it('reads slides in presentation order rather than filename order', async () => {
+    const PptxGenJS = (await import('pptxgenjs')).default;
+    const { zipSync, unzipSync, strFromU8, strToU8 } = await import('fflate');
+    const deck = new PptxGenJS();
+    deck.addSlide().addText('One');
+    deck.addSlide().addText('Two');
+    const original = new Uint8Array((await deck.write({ outputType: 'nodebuffer' })) as Buffer);
+    const files = unzipSync(original) as Record<string, Uint8Array>;
+
+    let presentation = strFromU8(files['ppt/presentation.xml']!);
+    const ids = [...presentation.matchAll(/<p:sldId\b[^>]*\/>/g)].map((match) => match[0]);
+    assert.equal(ids.length, 2);
+    presentation = presentation
+      .replace(ids[0]!, '__TMP__')
+      .replace(ids[1]!, ids[0]!)
+      .replace('__TMP__', ids[1]!);
+    files['ppt/presentation.xml'] = strToU8(presentation);
+
+    const md = await asText(zipSync(files), 'pptx', 'markdown');
+    assert.match(md, /## 1\. Two[\s\S]*## 2\. One/);
+  });
 });
 
 describe('office conversion graph', () => {

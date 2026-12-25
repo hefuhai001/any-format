@@ -15,10 +15,61 @@ export interface SlideContent {
   notes?: string[];
 }
 
-/** Numeric suffix of `ppt/slides/slide12.xml`, used to restore presentation order. */
+/** Numeric suffix of `ppt/slides/slide12.xml`, used as a fallback order. */
 function slideOrder(a: string, b: string): number {
   const num = (value: string) => Number(/slide(\d+)\.xml/i.exec(value)?.[1] ?? 0);
   return num(a) - num(b);
+}
+
+function xmlAttr(tag: string, name: string): string | undefined {
+  const pattern = new RegExp(`(?:^|\\s)${name}\\s*=\\s*["']([^"']*)["']`, 'i');
+  return pattern.exec(tag)?.[1];
+}
+
+function resolvePartPath(target: string): string {
+  const normalized = target.replace(/\\/g, '/');
+  if (normalized.startsWith('/')) return normalized.slice(1);
+  try {
+    return decodeURIComponent(new URL(normalized, 'file:///ppt/presentation.xml').pathname.slice(1));
+  } catch {
+    return normalized;
+  }
+}
+
+/** Follow `p:sldIdLst` and presentation relationships, falling back to filename order. */
+function orderSlides(files: Record<string, Uint8Array>, sortedKeys: string[]): string[] {
+  const presentation = files['ppt/presentation.xml'];
+  const rels = files['ppt/_rels/presentation.xml.rels'];
+  if (!presentation || !rels) return sortedKeys;
+
+  const presentationXml = new TextDecoder().decode(presentation);
+  const relsXml = new TextDecoder().decode(rels);
+  const targets = new Map<string, string>();
+
+  for (const tag of relsXml.match(/<Relationship\b[^>]*>/gi) ?? []) {
+    const id = xmlAttr(tag, 'Id');
+    const target = xmlAttr(tag, 'Target');
+    if (id && target) targets.set(id, resolvePartPath(target));
+  }
+
+  const ordered: string[] = [];
+  const seen = new Set<string>();
+  const list = /<p:sldIdLst\b[^>]*>([\s\S]*?)<\/p:sldIdLst>/i.exec(presentationXml)?.[1] ?? '';
+
+  for (const tag of list.match(/<p:sldId\b[^>]*>/gi) ?? []) {
+    const id = xmlAttr(tag, 'r:id');
+    const target = id ? targets.get(id) : undefined;
+    if (target && files[target] && !seen.has(target)) {
+      ordered.push(target);
+      seen.add(target);
+    }
+  }
+
+  for (const key of sortedKeys) {
+    if (!seen.has(key)) ordered.push(key);
+  }
+
+  return ordered.length > 0 ? ordered : sortedKeys;
 }
 
 export function decodeXml(value: string): string {
@@ -78,13 +129,15 @@ export async function readSlides(input: ConvertInput, options: PptxReadOptions =
   const { unzipSync, strFromU8 } = mod.default ?? mod;
   const files = unzipSync(new Uint8Array(asBuffer(input, 'pptx'))) as Record<string, Uint8Array>;
 
-  const keys = Object.keys(files)
+  const sortedKeys = Object.keys(files)
     .filter((key) => /^ppt\/slides\/[^/]+\.xml$/i.test(key))
     .sort(slideOrder);
 
-  if (keys.length === 0) {
+  if (sortedKeys.length === 0) {
     throw new Error('No slides found — the input does not look like a valid .pptx file');
   }
+
+  const keys = orderSlides(files, sortedKeys);
 
   return keys.map((key, index) => {
     const slide: SlideContent = { index: index + 1, lines: extractParagraphs(strFromU8(files[key]!)) };
