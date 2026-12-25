@@ -125,6 +125,13 @@ describe('ConverterRegistry path search', () => {
     assert.deepEqual(build().findPath('a', 'c', { maxHops: 2 }), ['a', 'b', 'c']);
   });
 
+  it('treats maxHops as a hard limit including direct conversions', () => {
+    const registry = build();
+    assert.equal(registry.findPath('a', 'b', { maxHops: 0 }), undefined);
+    assert.equal(registry.findPath('a', 'b', { maxHops: -1 }), undefined);
+    assert.deepEqual(registry.findPath('a', 'a', { maxHops: 0 }), ['a']);
+  });
+
   it('never routes through disallowed nodes when via is given', () => {
     const registry = build();
     // a -> b -> c -> d needs c as an intermediate node.

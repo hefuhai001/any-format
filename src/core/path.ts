@@ -19,11 +19,13 @@ export type FormatEdges = Map<Format, Format[]>;
 export function findPath(edges: FormatEdges, from: Format, to: Format, options: FindPathOptions = {}): Format[] | undefined {
   const start = normalizeFormat(from);
   const goal = normalizeFormat(to);
+  const maxHops = options.maxHops ?? 2;
+  if (maxHops < 0) return undefined;
   if (start === goal) return [start];
+  if (maxHops < 1) return undefined;
   if (edges.get(start)?.includes(goal)) return [start, goal];
   if (options.via === false) return undefined;
 
-  const maxHops = Math.max(1, options.maxHops ?? 2);
   const allowed = options.via === undefined ? undefined : new Set(options.via.map(normalizeFormat));
 
   const queue: Format[][] = [[start]];
